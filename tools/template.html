@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12321f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Product Finder">
+<title>Kainai Forage · Product Finder</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d6a92e'/%3E%3Cpath d='M16 6c-1.2 3.2-1.2 6.4 0 9.6 1.2-3.2 1.2-6.4 0-9.6zM16 15.6c-2.6-2.2-5.6-3-8.6-2.6 2.2 2.4 5.2 3.4 8.6 2.6zm0 0c2.6-2.2 5.6-3 8.6-2.6-2.2 2.4-5.2 3.4-8.6 2.6zM16 21.6c-2.6-2.2-5.6-3-8.6-2.6 2.2 2.4 5.2 3.4 8.6 2.6zm0 0c2.6-2.2 5.6-3 8.6-2.6-2.2 2.4-5.2 3.4-8.6 2.6zM15.2 15h1.6v12h-1.6z' fill='%2312321f'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --green-900: #12321f; --green-700: #1d5232; --green-500: #3c8a4b;
+    --gold: #d6a92e; --gold-soft: rgba(214,169,46,.16);
+    --red: #b3412f; --red-soft: rgba(179,65,47,.12); --amber-soft: rgba(214,140,30,.15);
+    --bg: #f5f3ee; --panel: #ffffff; --fg: #1d221e; --muted: #67706a; --line: #e2e0d9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1511; --panel: #18201b; --fg: #eef1ec; --muted: #9aa59d; --line: #2a342d; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 40px; display: flex; flex-direction: column; gap: 16px; }
+  .hero { position: relative; overflow: hidden; border-radius: 18px; padding: 22px 20px 18px; color: #fff;
+    background: radial-gradient(120% 140% at 100% 0%, rgba(214,169,46,.28) 0%, rgba(214,169,46,0) 45%), linear-gradient(135deg, var(--green-700), var(--green-900));
+    box-shadow: 0 10px 30px rgba(18,50,31,.25); }
+  .hero::after { content: ""; position: absolute; right: -40px; bottom: -60px; width: 220px; height: 220px; border-radius: 50%; border: 28px solid rgba(255,255,255,.05); }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .wordmark { font-size: 12px; letter-spacing: .22em; font-weight: 700; color: var(--gold); text-transform: uppercase; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 34px; line-height: 1.05; margin: 0; }
+  .sub { color: rgba(255,255,255,.82); font-size: 15px; margin: 8px 0 0; }
+  .meta { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.9); font-size: 12px; position: relative; z-index: 1; }
+  .meta::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #6fd18a; box-shadow: 0 0 0 3px rgba(111,209,138,.25); }
+  .search { position: sticky; top: 0; z-index: 3; padding: 6px 0; background: var(--bg); }
+  .search label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px 2px; }
+  .field { position: relative; }
+  .field svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; color: var(--green-500); pointer-events: none; }
+  input[type=search] { font: inherit; font-size: 22px; font-weight: 600; letter-spacing: .02em; padding: 16px 52px 16px 50px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); width: 100%; text-transform: uppercase; outline: none; -webkit-appearance: none; appearance: none; }
+  input[type=search]::-webkit-search-cancel-button { display: none; }
+  input[type=search]::placeholder { text-transform: none; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+  input[type=search]:focus { border-color: var(--green-500); box-shadow: 0 0 0 4px rgba(60,138,75,.18); }
+  .clear { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--line); color: var(--fg); font-size: 20px; line-height: 36px; padding: 0; cursor: pointer; }
+  .clear[hidden] { display: none; }
+  .results { display: flex; flex-direction: column; gap: 22px; }
+  .hint { color: var(--muted); font-size: 15px; text-align: center; padding: 28px 12px; border: 1.5px dashed var(--line); border-radius: 14px; margin: 0; }
+  .group { display: flex; flex-direction: column; gap: 10px; }
+  .lot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; margin: 0; }
+  .total { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--gold-soft); }
+  .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 14px 20px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.04); overflow: hidden; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--green-500); }
+  .card.flag::before { background: var(--gold); }
+  .card.reject::before { background: var(--red); }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .loc { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .chip { align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: .12em; padding: 3px 9px; border-radius: 6px; background: var(--green-700); color: #fff; }
+  .where { font-size: 26px; font-weight: 800; line-height: 1.1; }
+  .stat { text-align: right; flex: none; }
+  .stat b { display: block; font-family: Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1; }
+  .stat span { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .line { font-size: 14px; }
+  .dim { color: var(--muted); font-size: 13px; }
+  .badge { align-self: flex-start; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 8px; }
+  .badge.amber { background: var(--amber-soft); }
+  .badge.red { background: var(--red-soft); }
+  .badge.green { background: rgba(60,138,75,.14); }
+  details.panel { border: 1px solid var(--line); border-radius: 14px; padding: 0 16px; background: var(--panel); }
+  details.panel summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; padding: 14px 0; font-size: 15px; font-weight: 700; }
+  details.panel summary::-webkit-details-marker { display: none; }
+  details.panel summary::after { content: "+"; font-size: 20px; font-weight: 400; color: var(--green-500); }
+  details.panel[open] summary::after { content: "–"; }
+  details.panel ul { padding-left: 1.2em; font-size: 13px; color: var(--muted); }
+  .note { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
+  th { text-align: left; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--green-500); padding: 6px; white-space: nowrap; }
+  td { border-bottom: 1px solid var(--line); padding: 5px 6px; vertical-align: top; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  td.l { font-weight: 700; white-space: nowrap; }
+  tr.newlot td { border-top: 2px solid var(--line); }
+  .print-btn { font: inherit; font-weight: 700; font-size: 14px; border: 0; border-radius: 10px; padding: 10px 14px; background: var(--green-700); color: #fff; cursor: pointer; margin-bottom: 10px; }
+  .footline { text-align: center; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .print-only { display: none; }
+  @media (max-width: 480px) { h1 { font-size: 28px; } .where { font-size: 22px; } .stat b { font-size: 26px; } }
+  @media print {
+    body { background: #fff; color: #000; }
+    .search, .results, .sub, .screen-only, .footline, .print-btn, .hero::after, .meta::before, #notes { display: none !important; }
+    .print-only { display: block; }
+    .hero { background: none !important; color: #000; box-shadow: none; padding: 0 0 6px; border-radius: 0; border-bottom: 2px solid #000; }
+    .wordmark, .meta { color: #000; background: none; padding: 0; }
+    details.panel { border: 0; padding: 0; }
+    details.panel summary::after { content: none; }
+    table { font-size: 9.5pt; }
+    th { color: #000; border-color: #000; }
+    td { color: #000; border-color: #999; padding: 2px 4px; }
+    tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#d6a92e"/><path d="M16 6c-1.2 3.2-1.2 6.4 0 9.6 1.2-3.2 1.2-6.4 0-9.6zM16 15.6c-2.6-2.2-5.6-3-8.6-2.6 2.2 2.4 5.2 3.4 8.6 2.6zm0 0c2.6-2.2 5.6-3 8.6-2.6-2.2 2.4-5.2 3.4-8.6 2.6zM16 21.6c-2.6-2.2-5.6-3-8.6-2.6 2.2 2.4 5.2 3.4 8.6 2.6zm0 0c2.6-2.2 5.6-3 8.6-2.6-2.2 2.4-5.2 3.4-8.6 2.6zM15.2 15h1.6v12h-1.6z" fill="#12321f"/></svg>
+      <span class="wordmark">Kainai Forage</span>
+    </div>
+    <h1>Product Finder</h1>
+    <p class="sub">Type a lot number to get its shed, bay, and whether anything is in front of it.</p>
+    <p class="meta" id="meta"></p>
+  </header>
+
+  <div class="search">
+    <label for="q">Find a lot</label>
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="q" type="search" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="H31-26-1, C13, Groten…">
+      <button type="button" class="clear" id="clear" aria-label="Clear search" hidden>×</button>
+    </div>
+  </div>
+
+  <section class="results" id="results" aria-live="polite"></section>
+
+  <details class="panel" id="index">
+    <summary>Printable lot index (A–Z)</summary>
+    <p class="note screen-only">Print a fresh copy whenever the shed map is updated.</p>
+    <button type="button" class="print-btn screen-only" id="print">Print the lot index</button>
+    <p class="note print-only">Find your lot, go to the shed and bay. Positions count from the wall (1) to the runway. "Behind" lists the lots that must be moved first. If it isn't where this says, tell your foreman.</p>
+    <p class="note" id="index-meta"></p>
+    <div class="tw"><table>
+      <thead><tr><th>Lot</th><th>Shed</th><th class="n">Bay</th><th class="n">Positions</th><th>Rows</th><th class="n">Bales</th><th>Access</th><th>Check</th></tr></thead>
+      <tbody id="index-body"></tbody>
+    </table></div>
+  </details>
+
+  <details class="panel" id="notes">
+    <summary>How to read this</summary>
+    <ul>
+      <li>Locations come from the KFLP shed maps workbook kept by the shed coordinator. The date at the top shows which map this copy was made from.</li>
+      <li>Bay is the bay number on the shed map. Positions count along the bay from the outside wall (1) to the runway (the highest number), as on the map's ruler.</li>
+      <li>“Behind … Shuffle needed” means those lots sit between this one and the runway in the same row of the bay and have to be moved first. “At the runway face” or “Nothing in front of it” means it can be pulled straight away.</li>
+      <li>Each bay is 3 rows wide. If a lot only fills some of them, the card says which (top, middle or bottom row as drawn on the map).</li>
+      <li>Sheds 2 and 11 and the hoop sheds are drawn from one side only, so the finder shows their bay and positions but can't say what's in front.</li>
+      <li>Bale counts are the numbers in brackets on the map. A count marked R is written that way on the map.</li>
+      <li>If the map is wrong, this is wrong too. Tell your foreman so the shed map gets fixed.</li>
+    </ul>
+  </details>
+  <p class="footline">Kainai Forage · Stand Off, Alberta</p>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var rows = D.rows;
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return Number(n).toLocaleString('en-CA'); };
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var day = function (d) { if (!d) return ''; var p = d.split('-'); return MONTHS[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; };
+  var norm = function (s) { return String(s || '').toUpperCase().replace(/[\s\-_.]/g, ''); };
+  var ord = function (n) { var s = {1: 'st', 2: 'nd', 3: 'rd'}; return n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : (s[n % 10] || 'th')); };
+  var shedOrder = function (s) { var m = /(\d+)/.exec(s); return (s.indexOf('Hoop') === 0 ? 100 : 0) + (m ? +m[1] : 50); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  var totals = {};
+  rows.forEach(function (r) { var t = totals[r.lot] = totals[r.lot] || {bales: 0, spots: 0}; t.spots++; if (r.bales != null) t.bales += r.bales; });
+
+  var dates = rows.map(function (r) { return r.counted; }).filter(Boolean).sort();
+  var counted = dates.length ? (dates[0] === dates[dates.length - 1] ? day(dates[0]) : day(dates[0]) + ' to ' + day(dates[dates.length - 1])) : '';
+  $('meta').textContent = 'Shed map ' + D.map.replace(/ KFLP.*$/, '') + ' · counted ' + counted;
+  $('index-meta').textContent = 'From ' + D.map + ' · sheds counted ' + counted + ' · ' + rows.length + ' spots.';
+
+  var ROWNAMES = {1: 'top', 2: 'middle', 3: 'bottom'};
+  function rowsText(p) {
+    if (!p.nrows || !p.rows.length || p.rows.length >= p.nrows) return '';
+    return (p.rows.length === 1 ? ROWNAMES[p.rows[0]] + ' row' : p.rows.map(function (r) { return ROWNAMES[r]; }).join(' and ') + ' rows') + ' of the bay only (as drawn on the map)';
+  }
+  function posText(p) {
+    if (p.pfrom == null) return '';
+    var span = p.pfrom === p.pto ? 'position ' + p.pfrom : 'positions ' + p.pfrom + '–' + p.pto;
+    return p.front === null ? 'Map ' + span + ' of ' + p.depth : 'Bay ' + span + ' of ' + p.depth + ' (' + p.depth + ' = runway)';
+  }
+  function access(p) {
+    if (p.front === null) return null;
+    if (p.behind.length) return {cls: 'amber', text: '⚠ Behind ' + p.behind.map(function (b) { return b.lot + ' (pos ' + (b.pfrom === b.pto ? b.pfrom : b.pfrom + '–' + b.pto) + ')'; }).join(', ') + '. Shuffle needed'};
+    if (p.pto >= p.depth) return {cls: 'green', text: '✓ At the runway face. No shuffling'};
+    return {cls: 'green', text: '✓ Nothing in front of it. No shuffling'};
+  }
+
+  function card(p) {
+    var reject = p.shed === 'Shed 2';
+    var a = access(p);
+    var c = el('div', 'card' + (reject ? ' reject' : (a && a.cls === 'amber') || p.flag ? ' flag' : ''));
+    var top = el('div', 'top'), loc = el('div', 'loc'), stat = el('div', 'stat');
+    loc.appendChild(el('span', 'chip', p.shed.toUpperCase()));
+    loc.appendChild(el('span', 'where', p.bay != null ? 'Bay ' + p.bay : 'No bay number'));
+    if (p.bales != null) { stat.appendChild(el('b', null, fmt(p.bales) + (p.unit || ''))); stat.appendChild(el('span', null, 'bales')); }
+    else stat.appendChild(el('span', null, 'no count on map'));
+    top.appendChild(loc); top.appendChild(stat); c.appendChild(top);
+    if (reject) c.appendChild(el('div', 'badge red', 'Reject hay · waiting for farmer pickup · not for pressing'));
+    if (a) c.appendChild(el('div', 'badge ' + a.cls, a.text));
+    var pt = posText(p); if (pt) c.appendChild(el('div', 'line', pt));
+    var rt = rowsText(p); if (rt) c.appendChild(el('div', 'line', 'In the ' + rt));
+    if (p.front === null && !reject) c.appendChild(el('div', 'dim', 'This shed is drawn from one side, so the finder can\'t tell what\'s in front. Check the map.'));
+    if (p.note) c.appendChild(el('div', 'dim', 'Note on map: ' + p.note));
+    if (p.flag) c.appendChild(el('div', 'badge amber', '⚠ ' + p.flag));
+    if (p.counted) c.appendChild(el('div', 'dim', 'Shed counted ' + day(p.counted)));
+    return c;
+  }
+
+  function render() {
+    var box = $('results'), raw = $('q').value.trim(), q = norm(raw);
+    $('clear').hidden = !raw;
+    box.innerHTML = '';
+    if (!q) { box.appendChild(el('p', 'hint', 'Start typing a lot number — even part of one, like “H31” or “C13-26-2”.')); return; }
+    var hits = rows.filter(function (r) { return norm(r.lot).indexOf(q) >= 0 || (r.note && norm(r.note).indexOf(q) >= 0); });
+    if (!hits.length) { box.appendChild(el('p', 'hint', 'Nothing on the shed map matches “' + raw + '”. Check the lot number, or it may not be on the map yet. Ask your foreman.')); return; }
+    var groups = {}, order = [];
+    hits.forEach(function (h) { if (!groups[h.lot]) { groups[h.lot] = []; order.push(h.lot); } groups[h.lot].push(h); });
+    order.sort(function (a, b) { return (norm(a) === q ? -1 : norm(b) === q ? 1 : 0) || (a < b ? -1 : 1); });
+    var shown = 0;
+    for (var g = 0; g < order.length && shown < 40; g++) {
+      var lot = order[g], list = groups[lot], t = totals[lot];
+      var wrap = el('div', 'group'), h = el('h2', 'lot', lot);
+      h.appendChild(el('span', 'total', fmt(t.bales) + ' bales in ' + t.spots + (t.spots === 1 ? ' spot' : ' spots')));
+      wrap.appendChild(h);
+      list.sort(function (a, b) { return shedOrder(a.shed) - shedOrder(b.shed) || (a.bay || 0) - (b.bay || 0) || (b.pto || 0) - (a.pto || 0); });
+      list.forEach(function (p) { wrap.appendChild(card(p)); shown++; });
+      box.appendChild(wrap);
+    }
+    if (hits.length > shown) box.appendChild(el('p', 'hint', 'Showing the first ' + shown + ' of ' + hits.length + ' matches. Type more of the lot number to narrow it down.'));
+  }
+
+  function buildIndex() {
+    var list = rows.slice().sort(function (a, b) {
+      return ((a.kind === 'lot' ? 0 : 1) - (b.kind === 'lot' ? 0 : 1)) || a.lot.localeCompare(b.lot, undefined, {numeric: true}) ||
+        shedOrder(a.shed) - shedOrder(b.shed) || (a.bay || 0) - (b.bay || 0) || (b.pto || 0) - (a.pto || 0);
+    });
+    var tb = $('index-body'), prev = null;
+    list.forEach(function (p) {
+      var tr = document.createElement('tr');
+      if (prev !== null && prev !== p.lot) tr.className = 'newlot';
+      var a = access(p);
+      var acc = a ? (p.behind.length ? 'Behind ' + p.behind.map(function (b) { return b.lot; }).join(', ') : 'Front') : '—';
+      var rt = rowsText(p).replace(' of the bay only (as drawn on the map)', '');
+      var check = [p.shed === 'Shed 2' ? 'Reject – farmer pickup' : '', p.flag ? '⚠ ' + p.flag : ''].filter(Boolean).join(' · ');
+      [[prev === p.lot ? '″' : p.lot + (p.note ? ' ' + p.note : ''), 'l'], [p.shed], [p.bay != null ? String(p.bay) : '—', 'n'],
+       [p.pfrom == null ? '—' : (p.pfrom === p.pto ? String(p.pfrom) : p.pfrom + '–' + p.pto) + ' / ' + p.depth, 'n'], [rt || 'all'],
+       [p.bales == null ? '—' : fmt(p.bales) + (p.unit || ''), 'n'], [acc], [check]]
+        .forEach(function (c) { tr.appendChild(el('td', c[1] || null, c[0])); });
+      tb.appendChild(tr);
+      prev = p.lot;
+    });
+  }
+
+  $('q').addEventListener('input', render);
+  $('clear').addEventListener('click', function () { $('q').value = ''; render(); $('q').focus(); });
+  $('print').addEventListener('click', function () { $('index').open = true; window.print(); });
+  window.addEventListener('beforeprint', function () { $('index').open = true; });
+  buildIndex();
+  render();
+})();
+</script>
+</body>
+</html>
