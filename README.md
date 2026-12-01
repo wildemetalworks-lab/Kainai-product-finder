@@ -4,4 +4,4 @@ A phone-friendly lookup for loader operators: type a lot number and see which sh
 
 Built from the KFLP Updated Shed Maps workbook. The page is a snapshot: the map date shows at the top. It is rebuilt and pushed here whenever the shed map is updated.
 
-Live page (GitHub Pages): https://wildemetalworks-lab.github.io/kainai-product-finder/
+Live page (GitHub Pages): https://wildemetalworks-lab.github.io/Kainai-product-finder/
