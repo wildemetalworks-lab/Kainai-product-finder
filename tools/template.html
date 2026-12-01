@@ -166,7 +166,7 @@
 
   var dates = rows.map(function (r) { return r.counted; }).filter(Boolean).sort();
   var counted = dates.length ? (dates[0] === dates[dates.length - 1] ? day(dates[0]) : day(dates[0]) + ' to ' + day(dates[dates.length - 1])) : '';
-  $('meta').textContent = 'Shed map ' + D.map.replace(/ KFLP.*$/, '') + ' · counted ' + counted;
+  $('meta').textContent = 'Shed map ' + D.map;
   $('index-meta').textContent = 'From ' + D.map + ' · sheds counted ' + counted + ' · ' + rows.length + ' spots.';
 
   var ROWNAMES = {1: 'top', 2: 'middle', 3: 'bottom'};
