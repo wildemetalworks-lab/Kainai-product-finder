@@ -143,7 +143,7 @@
       <li>Bay is the bay number on the shed map. Positions count along the bay from the outside wall (1) to the runway (the highest number), as on the map's ruler.</li>
       <li>“Behind … Shuffle needed” means those lots sit between this one and the runway in the same row of the bay and have to be moved first. “At the runway face” or “Nothing in front of it” means it can be pulled straight away.</li>
       <li>Each bay is 3 rows wide. If a lot only fills some of them, the card says which (top, middle or bottom row as drawn on the map).</li>
-      <li>Sheds 2 and 11 are open on the east side, so their front is the highest position number (the east end on the map). The hoop sheds show bay and positions only.</li>
+      <li>Sheds 2 and 11 are open on the east side, so their front is the highest position number (the east end on the map). The hoop sheds open at both the north and south ends, so the finder picks whichever end has less in the way.</li>
       <li>Bale counts are the numbers in brackets on the map. A count marked R is written that way on the map.</li>
       <li>If the map is wrong, this is wrong too. Tell your foreman so the shed map gets fixed.</li>
     </ul>
@@ -173,18 +173,25 @@
   $('meta').textContent = 'Shed map ' + D.map;
   $('index-meta').textContent = 'From ' + D.map + ' · sheds counted ' + counted + ' · ' + rows.length + ' spots.';
 
+  var bayN = function (p) { return typeof p.bay === 'number' ? p.bay : (p.bay ? parseInt(String(p.bay).replace(/\D/g, ''), 10) || 0 : 0); };
   var ROWNAMES = {1: 'top', 2: 'middle', 3: 'bottom'};
   function rowsText(p) {
     if (!p.nrows || !p.rows.length || p.rows.length >= p.nrows) return '';
+    if (p.nrows !== 3) return 'part of the width only (as drawn on the map)';
     return (p.rows.length === 1 ? ROWNAMES[p.rows[0]] + ' row' : p.rows.map(function (r) { return ROWNAMES[r]; }).join(' and ') + ' rows') + ' of the bay only (as drawn on the map)';
   }
   function posText(p) {
     if (p.pfrom == null) return '';
     var span = p.pfrom === p.pto ? 'position ' + p.pfrom : 'positions ' + p.pfrom + '–' + p.pto;
+    if (p.via) return span.charAt(0).toUpperCase() + span.slice(1) + ' of ' + p.depth + ' (1 = north end, ' + p.depth + ' = south end)';
     return p.front === null ? 'Map ' + span + ' of ' + p.depth : 'Bay ' + span + ' of ' + p.depth + ' (' + p.depth + ' = ' + (p.face || 'runway') + ')';
   }
   function access(p) {
     if (p.front === null) return null;
+    if (p.via) {
+      if (!p.behind.length) return {cls: 'green', text: '✓ Clear from the ' + p.via + '. No shuffling'};
+      return {cls: 'amber', text: '⚠ Behind ' + p.behind.map(function (b) { return b.lot + ' (pos ' + (b.pfrom === b.pto ? b.pfrom : b.pfrom + '–' + b.pto) + ')'; }).join(', ') + ' from the ' + p.via + ' (the easier end). Shuffle needed'};
+    }
     if (p.behind.length) return {cls: 'amber', text: '⚠ Behind ' + p.behind.map(function (b) { return b.lot + ' (pos ' + (b.pfrom === b.pto ? b.pfrom : b.pfrom + '–' + b.pto) + ')'; }).join(', ') + '. Shuffle needed'};
     if (p.pto >= p.depth) return {cls: 'green', text: '✓ At the ' + (p.face === 'runway' || !p.face ? 'runway face' : 'open side') + '. No shuffling'};
     return {cls: 'green', text: '✓ Nothing in front of it. No shuffling'};
@@ -196,7 +203,7 @@
     var c = el('div', 'card' + (reject ? ' reject' : (a && a.cls === 'amber') || p.flag ? ' flag' : ''));
     var top = el('div', 'top'), loc = el('div', 'loc'), stat = el('div', 'stat');
     loc.appendChild(el('span', 'chip', p.shed.toUpperCase()));
-    loc.appendChild(el('span', 'where', p.bay != null ? 'Bay ' + p.bay : 'No bay number'));
+    loc.appendChild(el('span', 'where', p.bay == null ? 'No bay number' : (typeof p.bay === 'string' ? 'Hoop ' + p.bay : 'Bay ' + p.bay)));
     if (p.bales != null) { stat.appendChild(el('b', null, fmt(p.bales) + (p.unit || ''))); stat.appendChild(el('span', null, 'bales')); }
     else stat.appendChild(el('span', null, 'no count on map'));
     top.appendChild(loc); top.appendChild(stat); c.appendChild(top);
@@ -227,7 +234,7 @@
       var wrap = el('div', 'group'), h = el('h2', 'lot', lot);
       h.appendChild(el('span', 'total', fmt(t.bales) + ' bales in ' + t.spots + (t.spots === 1 ? ' spot' : ' spots')));
       wrap.appendChild(h);
-      list.sort(function (a, b) { return shedOrder(a.shed) - shedOrder(b.shed) || (a.bay || 0) - (b.bay || 0) || (b.pto || 0) - (a.pto || 0); });
+      list.sort(function (a, b) { return shedOrder(a.shed) - shedOrder(b.shed) || bayN(a) - bayN(b) || (b.pto || 0) - (a.pto || 0); });
       list.forEach(function (p) { wrap.appendChild(card(p)); shown++; });
       box.appendChild(wrap);
     }
@@ -237,15 +244,15 @@
   function buildIndex() {
     var list = rows.slice().sort(function (a, b) {
       return ((a.kind === 'lot' ? 0 : 1) - (b.kind === 'lot' ? 0 : 1)) || a.lot.localeCompare(b.lot, undefined, {numeric: true}) ||
-        shedOrder(a.shed) - shedOrder(b.shed) || (a.bay || 0) - (b.bay || 0) || (b.pto || 0) - (a.pto || 0);
+        shedOrder(a.shed) - shedOrder(b.shed) || bayN(a) - bayN(b) || (b.pto || 0) - (a.pto || 0);
     });
     var tb = $('index-body'), prev = null;
     list.forEach(function (p) {
       var tr = document.createElement('tr');
       if (prev !== null && prev !== p.lot) tr.className = 'newlot';
       var a = access(p);
-      var acc = a ? (p.behind.length ? 'Behind ' + p.behind.map(function (b) { return b.lot; }).join(', ') : 'Front') : '—';
-      var rt = rowsText(p).replace(' of the bay only (as drawn on the map)', '');
+      var acc = a ? (p.behind.length ? 'Behind ' + p.behind.map(function (b) { return b.lot; }).join(', ') + (p.via ? ' (' + p.via + ')' : '') : (p.via ? 'Clear (' + p.via + ')' : 'Front')) : '—';
+      var rt = rowsText(p).replace(' of the bay only (as drawn on the map)', '').replace(' (as drawn on the map)', '');
       var check = [p.shed === 'Shed 2' ? 'Reject – farmer pickup' : '', p.flag ? '⚠ ' + p.flag : ''].filter(Boolean).join(' · ');
       [[prev === p.lot ? '″' : p.lot + (p.note ? ' ' + p.note : ''), 'l'], [p.shed], [p.bay != null ? String(p.bay) : '—', 'n'],
        [p.pfrom == null ? '—' : (p.pfrom === p.pto ? String(p.pfrom) : p.pfrom + '–' + p.pto) + ' / ' + p.depth, 'n'], [rt || 'all'],

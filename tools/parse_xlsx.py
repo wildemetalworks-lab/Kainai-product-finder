@@ -78,6 +78,9 @@ def parse_sheet(ws, shed):
     # Bay labels: numbers in merged blocks just left of the ruler (left bays) or just right of it (right bays).
     bays = []  # (row_from, row_to, side, bay)
     for (r0, r1, c0, c1, v) in blocks:
+        if isinstance(v, str) and cols and c0 == last_col + 1 and re.match(r'^\s*(NE|NW|SE|SW)\s*\d+\s*$', v, re.I):
+            bays.append((r0, r1, 'L', re.sub(r'\s+', ' ', v.strip().upper())))
+            continue
         if not is_num(v) or not cols:
             continue
         if c1 < first_col:
@@ -127,6 +130,9 @@ def parse_sheet(ws, shed):
         ps = [pos[c] for c in range(c0, c1 + 1) if c in pos]
         side = 'L' if (not two_sided or c0 <= split) else 'R'
         bay, br0, br1 = bay_for(r0, side)
+        if isinstance(bay, str):
+            # Hoop labels span the rulers above and below the hoop: lots sit between them.
+            br0, br1 = br0 + 1, br1 - 1
         if bay is None and two_sided:
             # A block drawn across the runway: use the side holding most of it.
             bay, br0, br1 = bay_for(r0, 'R' if side == 'L' else 'L')
@@ -151,7 +157,20 @@ def parse_sheet(ws, shed):
         o['front'] = None
         o['behind'] = []
         o['face'] = 'runway' if o['two_sided'] else (open_side[1] if open_side else '')
-        if o['bay'] is None or o['pto'] is None or not (o['two_sided'] or open_side):
+        o['via'] = None
+        both_ends = shed.lower().startswith('hoop')
+        if o['bay'] is None or o['pto'] is None or not (o['two_sided'] or open_side or both_ends):
+            continue
+        if both_ends:
+            same = [x for x in out if x is not o and x['bay'] == o['bay'] and set(x['rows']) & set(o['rows']) and x['pfrom'] is not None]
+            north = sorted([x for x in same if x['pto'] < o['pfrom']], key=lambda x: x['pfrom'])   # between it and position 1
+            south = sorted([x for x in same if x['pfrom'] > o['pto']], key=lambda x: -x['pto'])   # between it and the last position
+            cost = lambda lst: (len(lst), sum(x['bales'] or 0 for x in lst))
+            best, via = (north, 'north end') if cost(north) <= cost(south) else (south, 'south end')
+            o['behind'] = [{'lot': x['lot'], 'pfrom': x['pfrom'], 'pto': x['pto'], 'bales': x['bales']} for x in best]
+            o['front'] = not best
+            o['via'] = via
+            o['face'] = 'both ends'
             continue
         blockers = [x for x in out if x is not o and x['bay'] == o['bay'] and x['side'] == o['side']
                     and set(x['rows']) & set(o['rows']) and x['pfrom'] is not None and x['pfrom'] > o['pto']]
