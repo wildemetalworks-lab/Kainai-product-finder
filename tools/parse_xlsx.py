@@ -7,6 +7,9 @@ import sys
 
 import openpyxl
 
+# One-sided sheds: open (loading) side. "high" = the highest position number on the map's ruler (east end).
+OPEN_SIDE = {'Shed 2': ('high', 'open east side'), 'Shed 11': ('high', 'open east side')}
+
 SKU = re.compile(r'^\s*([A-Z]{1,2}\d{0,2}[A-Z]?-2\d-\d)\b\s*(.*)$')
 COUNT = re.compile(r'\(\s*(\d+)\s*(R?)\s*\)+', re.I)
 LEGEND = re.compile(r'^(groten|boot|mulder|degenst\w*|black ?water|vandenberg)\s+(1st|2nd)\s+cut\s*$', re.I)
@@ -142,11 +145,13 @@ def parse_sheet(ws, shed):
         if o['lot'] in notes:
             o['flag'] = ' · '.join(x for x in [o['flag'], notes[o['lot']]] if x)
 
-    # What sits between each lot and the runway (two-sided sheds only).
+    # What sits between each lot and the runway (or the open side of a one-sided shed).
+    open_side = OPEN_SIDE.get(shed)
     for o in out:
         o['front'] = None
         o['behind'] = []
-        if not o['two_sided'] or o['bay'] is None or o['pto'] is None:
+        o['face'] = 'runway' if o['two_sided'] else (open_side[1] if open_side else '')
+        if o['bay'] is None or o['pto'] is None or not (o['two_sided'] or open_side):
             continue
         blockers = [x for x in out if x is not o and x['bay'] == o['bay'] and x['side'] == o['side']
                     and set(x['rows']) & set(o['rows']) and x['pfrom'] is not None and x['pfrom'] > o['pto']]

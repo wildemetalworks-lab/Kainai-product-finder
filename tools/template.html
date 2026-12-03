@@ -128,7 +128,7 @@
     <summary>Printable lot index (A–Z)</summary>
     <p class="note screen-only">Print a fresh copy whenever the shed map is updated.</p>
     <button type="button" class="print-btn screen-only" id="print">Print the lot index</button>
-    <p class="note print-only">Find your lot, go to the shed and bay. Positions count from the wall (1) to the runway. "Behind" lists the lots that must be moved first. If it isn't where this says, tell your foreman.</p>
+    <p class="note print-only">Find your lot, go to the shed and bay. Positions count from the wall (1) to the runway, or to the open east side in Sheds 2 and 11. "Behind" lists the lots that must be moved first. If it isn't where this says, tell your foreman.</p>
     <p class="note" id="index-meta"></p>
     <div class="tw"><table>
       <thead><tr><th>Lot</th><th>Shed</th><th class="n">Bay</th><th class="n">Positions</th><th>Rows</th><th class="n">Bales</th><th>Access</th><th>Check</th></tr></thead>
@@ -143,7 +143,7 @@
       <li>Bay is the bay number on the shed map. Positions count along the bay from the outside wall (1) to the runway (the highest number), as on the map's ruler.</li>
       <li>“Behind … Shuffle needed” means those lots sit between this one and the runway in the same row of the bay and have to be moved first. “At the runway face” or “Nothing in front of it” means it can be pulled straight away.</li>
       <li>Each bay is 3 rows wide. If a lot only fills some of them, the card says which (top, middle or bottom row as drawn on the map).</li>
-      <li>Sheds 2 and 11 and the hoop sheds are drawn from one side only, so the finder shows their bay and positions but can't say what's in front.</li>
+      <li>Sheds 2 and 11 are open on the east side, so their front is the highest position number (the east end on the map). The hoop sheds show bay and positions only.</li>
       <li>Bale counts are the numbers in brackets on the map. A count marked R is written that way on the map.</li>
       <li>If the map is wrong, this is wrong too. Tell your foreman so the shed map gets fixed.</li>
     </ul>
@@ -181,12 +181,12 @@
   function posText(p) {
     if (p.pfrom == null) return '';
     var span = p.pfrom === p.pto ? 'position ' + p.pfrom : 'positions ' + p.pfrom + '–' + p.pto;
-    return p.front === null ? 'Map ' + span + ' of ' + p.depth : 'Bay ' + span + ' of ' + p.depth + ' (' + p.depth + ' = runway)';
+    return p.front === null ? 'Map ' + span + ' of ' + p.depth : 'Bay ' + span + ' of ' + p.depth + ' (' + p.depth + ' = ' + (p.face || 'runway') + ')';
   }
   function access(p) {
     if (p.front === null) return null;
     if (p.behind.length) return {cls: 'amber', text: '⚠ Behind ' + p.behind.map(function (b) { return b.lot + ' (pos ' + (b.pfrom === b.pto ? b.pfrom : b.pfrom + '–' + b.pto) + ')'; }).join(', ') + '. Shuffle needed'};
-    if (p.pto >= p.depth) return {cls: 'green', text: '✓ At the runway face. No shuffling'};
+    if (p.pto >= p.depth) return {cls: 'green', text: '✓ At the ' + (p.face === 'runway' || !p.face ? 'runway face' : 'open side') + '. No shuffling'};
     return {cls: 'green', text: '✓ Nothing in front of it. No shuffling'};
   }
 
