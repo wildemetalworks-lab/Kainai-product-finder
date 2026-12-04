@@ -168,10 +168,10 @@
   var totals = {};
   rows.forEach(function (r) { var t = totals[r.lot] = totals[r.lot] || {bales: 0, spots: 0}; t.spots++; if (r.bales != null) t.bales += r.bales; });
 
-  var dates = rows.map(function (r) { return r.counted; }).filter(Boolean).sort();
-  var counted = dates.length ? (dates[0] === dates[dates.length - 1] ? day(dates[0]) : day(dates[0]) + ' to ' + day(dates[dates.length - 1])) : '';
+  // NOTE (John, Dec 4 2026): the header and the index banner show only the map name.
+  // Do NOT add shed count dates (e.g. "counted Nov 4 to Dec 3") back into either line in future updates.
   $('meta').textContent = 'Shed map ' + D.map;
-  $('index-meta').textContent = 'From ' + D.map + ' · sheds counted ' + counted + ' · ' + rows.length + ' spots.';
+  $('index-meta').textContent = 'From ' + D.map + ' · ' + rows.length + ' spots.';
 
   var bayN = function (p) { return typeof p.bay === 'number' ? p.bay : (p.bay ? parseInt(String(p.bay).replace(/\D/g, ''), 10) || 0 : 0); };
   var ROWNAMES = {1: 'top', 2: 'middle', 3: 'bottom'};
