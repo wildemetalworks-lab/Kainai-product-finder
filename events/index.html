@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#276b5f">
+<meta name="robots" content="noindex, nofollow">
+<title>Kainai Forage · Downtime Event Report</title>
+<link rel="icon" href="../assets/logo.png">
+<style>
+  :root { --kf-teal: #276b5f; --kf-teal-dark: #1d5248; --kf-lime: #85c883; --amber: #e0a33a; --red: #b3412f;
+    --bg: #f2f6f4; --panel: #fff; --fg: #17241f; --muted: #5f6f69; --line: #dde6e2; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1614; --panel: #15221f; --fg: #eaf2ef; --muted: #93a6a0; --line: #243631; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 60px; display: flex; flex-direction: column; gap: 14px; }
+  .hero { position: relative; overflow: hidden; border-radius: 18px; padding: 18px 20px 20px; color: #fff; background: var(--kf-teal); box-shadow: 0 10px 30px rgba(29,82,72,.28); }
+  .hero::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--kf-lime); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; position: relative; z-index: 1; }
+  .top img { height: 54px; display: block; }
+  .top a { font-size: 13px; font-weight: 700; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.14); white-space: nowrap; }
+  h1 { font-size: 26px; margin: 12px 0 0; position: relative; z-index: 1; }
+  .sub { color: rgba(255,255,255,.85); font-size: 14px; margin: 4px 0 0; position: relative; z-index: 1; }
+  .switch { display: flex; gap: 8px; margin-top: 12px; position: relative; z-index: 1; flex-wrap: wrap; }
+  .switch a { font-size: 14px; font-weight: 800; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 2px solid rgba(255,255,255,.35); }
+  .switch a.on { background: #fff; color: var(--kf-teal); border-color: #fff; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .card h2 { font-size: 18px; margin: 0 0 2px; display: flex; align-items: center; gap: 10px; }
+  .card h2 .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--kf-teal); color: #fff; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .q { margin: 14px 0 6px; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .q:first-of-type { margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .chips.nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .chip { font: inherit; font-size: 16px; font-weight: 600; min-height: 46px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; text-align: left; line-height: 1.2; }
+  .nums .chip { text-align: center; padding: 8px 0; font-variant-numeric: tabular-nums; }
+  .chip.on { background: var(--kf-teal); border-color: var(--kf-teal); color: #fff; }
+  .chip.on::before { content: "✓ "; }
+  .nums .chip.on::before { content: ""; }
+  .group { font-size: 12px; font-weight: 800; color: var(--kf-teal); margin: 10px 0 6px; letter-spacing: .04em; text-transform: uppercase; }
+  input[type=date], input[type=text], textarea { font: inherit; font-size: 17px; width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--kf-teal); }
+  .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .names label { font-size: 13px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .total { font-size: 15px; font-weight: 700; margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(133,200,131,.2); display: inline-block; }
+  .btn { font: inherit; font-size: 18px; font-weight: 800; padding: 15px; border-radius: 14px; border: 0; background: var(--kf-teal); color: #fff; cursor: pointer; width: 100%; }
+  .btn.alt { background: var(--panel); color: var(--kf-teal); border: 2px solid var(--kf-teal); }
+  .btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .err { color: var(--red); font-weight: 700; font-size: 15px; min-height: 1.2em; }
+  .sum table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .sum td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .sum td:first-child { color: var(--muted); font-size: 13px; font-weight: 700; width: 34%; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .saved li { font-size: 14px; margin: 4px 0; }
+  [hidden] { display: none !important; }
+  @media print {
+    body { background: #fff; color: #000; } .hero, #form, .noprint, .toast { display: none !important; }
+    .card { border: 1px solid #999; } #done { display: block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="top"><img src="../assets/logo.png" alt="Kainai Forage"><a href="../">← Hub</a></div>
+    <h1 id="title">Downtime Event Report</h1>
+    <p class="sub">One report per downtime event. Tap your answers; type only where there is a box.</p>
+    <div class="switch"><a href="?plant=new" id="sw-new">Steffany</a><a href="?plant=old" id="sw-old">Sea Biscuit</a></div>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <section class="card">
+      <h2><span class="n">1</span>When</h2>
+      <div class="q">Date</div>
+      <input type="date" id="date" required>
+      <div class="q">Shift</div>
+      <div class="chips" data-name="shift" data-one data-opts="Day|Night"></div>
+      <div class="q">Shift length</div>
+      <div class="chips" data-name="len" data-one data-opts="8 h|10 h|12 h" data-default="8 h"></div>
+      <div class="q">Downtime started: hour (24 h)</div>
+      <div class="chips nums" data-name="hour" data-one data-opts="00|01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23"></div>
+      <div class="q">Started: minutes</div>
+      <div class="chips nums" data-name="minute" data-one data-opts=":00|:15|:30|:45" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div class="q">Total downtime: hours</div>
+      <div class="chips nums" data-name="dh" data-one data-opts="0|1|2|3|4|5|6|7|8+" style="grid-template-columns:repeat(9,1fr)"></div>
+      <div class="q">Total downtime: minutes</div>
+      <div class="chips nums" data-name="dm" data-one data-opts="00|15|30|45" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div class="total" id="total" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>Area causing the downtime</h2>
+      <p class="hint">Tap the one main area.</p>
+      <div id="areas"></div>
+      <div id="otherArea" hidden><div class="q">Other area</div><input type="text" id="areaOther" placeholder="Which area?"></div>
+      <div id="strapperQ" hidden><div class="q">Strapper #</div><div class="chips nums" data-name="strapper" data-one data-opts="1|2|3|4" style="grid-template-columns:repeat(4,1fr)"></div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">3</span>What happened</h2>
+      <p class="hint">Tap all that apply.</p>
+      <div class="chips grid" id="happened" data-name="happened"></div>
+      <div class="q">Type</div>
+      <div class="chips grid" data-name="type" data-one data-opts="Mechanical failure|Routine maintenance|Operational (crew, product, bookings)|Other"></div>
+      <div class="q" id="oemQ">OEM issue?</div>
+      <div class="chips" data-name="oem" data-one data-opts="Yes|No"></div>
+      <div class="q">Details (only if not covered above)</div>
+      <textarea id="details" placeholder="Optional"></textarea>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">4</span>Repair performed</h2>
+      <p class="hint">Tap all that apply.</p>
+      <div class="chips grid" id="repairs" data-name="repair"></div>
+      <div class="q">Fixed?</div>
+      <div class="chips grid" data-name="fixed" data-one data-opts="Yes, running again|No, passed to next shift|Shut down for the shift"></div>
+      <div class="q">Names</div>
+      <div class="names">
+        <label>Reported by<input type="text" id="reportedBy"></label>
+        <label>Repaired by<input type="text" id="repairedBy"></label>
+        <label>Supervisor initials<input type="text" id="supInit"></label>
+      </div>
+    </section>
+
+    <div class="err" id="err"></div>
+    <button class="btn" type="submit">Finish report</button>
+  </form>
+
+  <section id="done" hidden>
+    <div class="card sum">
+      <h2 id="sumTitle">Report</h2>
+      <div id="sum"></div>
+    </div>
+    <div class="btns noprint" style="margin-top:12px">
+      <button class="btn" type="button" id="share">Send / share</button>
+      <button class="btn alt" type="button" id="copyRow">Copy row for KPI workbook</button>
+      <button class="btn alt" type="button" id="print">Print</button>
+      <button class="btn alt" type="button" id="again">New report</button>
+    </div>
+    <p class="hint noprint" style="margin-top:10px">"Copy row" copies the event in the same columns as the Data tab of the KPI Dashboard workbook (Year to Repair). Click cell A of the next empty row and paste.</p>
+  </section>
+
+  <section class="card noprint" id="savedCard" hidden>
+    <h2>Reports on this phone</h2>
+    <p class="hint">Kept on this device only, so they can be copied into the KPI workbook together.</p>
+    <ul class="saved" id="saved"></ul>
+    <div class="btns"><button class="btn alt" type="button" id="copyAll">Copy all rows</button><button class="btn alt" type="button" id="clearAll">Clear list</button></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PLANTS = {
+  new: {
+    name: 'Steffany', long: 'Steffany (New Plant)', oem: 'Steffen issue?', strapper: true,
+    areas: {
+      'Feed': ['Infeed Forks', 'Feed Table', 'Destack', 'Side Load', 'Input Scale', 'Big Bale Slicer'],
+      'Press': ['Load Plate', 'Main Ram', 'Compress Chamber', 'Eject Ram/Plunger', 'Eject Gate', 'Press Frame', 'Accumulators'],
+      'Strap, wrap & stack': ['Strappers', 'Wrap System', 'Stack System', 'Output Scale', 'Chaff Press'],
+      'Power & other': ['Hydraulic Hoses/Fittings', 'Motor Room', 'Main Power', '24V Power', 'Safety Gates', 'Product Issue', 'Staffing', 'Other'],
+    },
+    happened: ['Dropped block(s)', 'Double load', 'Hay jammed in infeed', 'Load plate drifting', 'Bent or broken fork / part', 'Straps not holding / not firing', 'Strapper jammed', 'Wrapper or belt problem', 'Sensor out of position / cable', 'No bookings / no product', 'Hydraulic or oil leak', 'Pump shutdown / collision warning', 'Power outage / breaker tripped', "Press won't run in auto", 'Short crew / late start'],
+    repairs: ['Reset press', 'Reloaded straps or wrap', 'Mechanic called', 'Cleaned out / cleared jam', 'Replaced part', 'Manually cycled / ejected', 'Adjusted or realigned', 'Tightened / repaired fitting', 'No repair needed'],
+  },
+  old: {
+    name: 'Sea Biscuit', long: 'Sea Biscuit (Old Plant)', oem: 'Hunterwood issue?', strapper: false,
+    areas: {
+      'Feed': ['Bull Pen/Feed Box', 'In Feed Chain', 'Follower', 'Elevator', 'Big Bale Slicer', 'Cutter Box'],
+      'Press': ['Single Paddle', 'Double Paddle', 'Scale Pan', 'Load', 'Main Chamber', 'Main Ram', 'Kicker', 'Slab Push', 'Eject Ram', 'Eject Gate'],
+      'Strap, wrap & export': ['Strappers', 'Wrappers', 'Mag System', 'Shuttle System', 'Export Area'],
+      'Power & other': ['Hydraulic Hose/Fittings', 'Motor Room', 'Main Power', 'PLC/DCU/Controls', 'Product Issues', 'Staffing', 'Storage Space', 'Weather', 'Other'],
+    },
+    happened: ['Press overheat', 'Paddle off track / chain', 'Mag fell or jammed in chamber', 'Blocks tipped / jammed in chamber', 'Double load', 'Straps not holding / not firing', 'Strapper jammed', 'Shuttle or eject gate not finishing', 'Bent or broken part', 'No bookings / no product', 'Hydraulic or oil leak / seal', 'Power loss / fuses / comm error', 'Sensor out of position / wire', 'No room in plant', 'No crew / short crew / late start'],
+    repairs: ['Reset press', 'Reloaded straps or wrap', 'Mechanic called', 'Cleaned out / cleared jam', 'Replaced part', 'Put paddle back on track', 'Adjusted or realigned', 'Let press cool down', 'No repair needed'],
+  },
+};
+const key = new URLSearchParams(location.search).get('plant') === 'old' ? 'old' : 'new';
+const P = PLANTS[key];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const STORE = 'kf-events-' + key;
+const store = { get() { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) { return []; } }, set(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) {} } };
+document.title = `Kainai Forage · Event Report · ${P.name}`;
+$('title').textContent = `Downtime Event Report – ${P.name}`;
+$('sw-' + key).classList.add('on');
+$('oemQ').textContent = P.oem;
+
+// build option chips
+$('areas').innerHTML = Object.entries(P.areas).map(([g, list]) => `<div class="group">${esc(g)}</div><div class="chips grid" data-name="area" data-one data-group>${list.map((a) => `<button type="button" class="chip" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>`).join('');
+$('happened').innerHTML = P.happened.map((a) => `<button type="button" class="chip" data-v="${esc(a)}">${esc(a)}</button>`).join('');
+$('repairs').innerHTML = P.repairs.map((a) => `<button type="button" class="chip" data-v="${esc(a)}">${esc(a)}</button>`).join('');
+document.querySelectorAll('.chips[data-opts]').forEach((el) => { el.innerHTML = el.dataset.opts.split('|').map((o) => `<button type="button" class="chip${o === el.dataset.default ? ' on' : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join(''); });
+
+const val = (name) => [...document.querySelectorAll(`.chips[data-name="${name}"] .chip.on`)].map((b) => b.dataset.v);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const box = b.parentElement, name = box.dataset.name;
+  if (box.hasAttribute('data-one')) {
+    const was = b.classList.contains('on');
+    document.querySelectorAll(`.chips[data-name="${name}"] .chip`).forEach((x) => x.classList.remove('on'));
+    if (!was) b.classList.add('on');
+  } else b.classList.toggle('on');
+  if (name === 'area') { const a = val('area')[0]; $('otherArea').hidden = a !== 'Other'; $('strapperQ').hidden = !(P.strapper && a === 'Strappers'); }
+  if (name === 'dh' || name === 'dm') showTotal();
+});
+const minutes = () => { const h = val('dh')[0], m = val('dm')[0]; if (h == null && m == null) return null; return (h ? parseInt(h, 10) : 0) * 60 + (m ? parseInt(m, 10) : 0); };
+function showTotal() { const t = minutes(); $('total').hidden = t == null; if (t != null) $('total').textContent = `Total down: ${Math.floor(t / 60)} h ${t % 60} min = ${t} minutes${val('dh')[0] === '8+' ? ' (8+ hours, add detail below)' : ''}`; }
+const today = new Date(); $('date').value = new Date(today.getTime() - today.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+
+function collect() {
+  const area = val('area')[0] === 'Other' ? ($('areaOther').value.trim() || 'Other') : val('area')[0];
+  return { plant: key, date: $('date').value, shift: val('shift')[0], len: val('len')[0], hour: val('hour')[0], minute: val('minute')[0], mins: minutes(),
+    area, strapper: val('strapper')[0], happened: val('happened'), type: val('type')[0], oem: val('oem')[0], details: $('details').value.trim(),
+    repairs: val('repair'), fixed: val('fixed')[0], reportedBy: $('reportedBy').value.trim(), repairedBy: $('repairedBy').value.trim(), sup: $('supInit').value.trim(), at: new Date().toISOString() };
+}
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Same style as the workbook's "Time of Down Event" column, e.g. 9am, 7:30pm.
+const timeStr = (r) => { if (r.hour == null) return ''; const h = parseInt(r.hour, 10), m = r.minute ? r.minute.slice(1) : '00'; const h12 = h % 12 || 12; return `${h12}${m === '00' ? '' : ':' + m}${h < 12 ? 'am' : 'pm'}`; };
+const describe = (r) => [r.strapper ? `#${r.strapper}` : '', r.happened.join(', '), r.details, r.type && r.type !== 'Mechanical failure' ? `(${r.type})` : '', r.oem === 'Yes' ? `${P.oem.replace('?', '')}: yes` : ''].filter(Boolean).join(' ').replace(/^#(\d) /, '#$1 ');
+const repairText = (r) => [r.repairs.join(', '), r.fixed ? (r.fixed.startsWith('Yes') ? '' : r.fixed) : '', r.repairedBy ? `by ${r.repairedBy}` : ''].filter(Boolean).join('; ');
+const toRow = (r) => { const [y, m, d] = r.date.split('-').map(Number); return [y, MON[m - 1], d, timeStr(r), r.shift || '', parseInt(r.len, 10) || '', r.mins ?? '', r.area || '', r.type === 'Routine maintenance' ? 'Planned' : 'Unplanned', describe(r), repairText(r)].map((v) => String(v).replace(/[\t\n]/g, ' ')).join('\t'); };
+const toText = (r) => [`DOWNTIME EVENT – ${P.long}`, `Date: ${r.date} · ${r.shift || '?'} shift (${r.len || '?'})`, `Started: ${r.hour ?? '?'}${r.minute || ''} · Down: ${r.mins ?? '?'} min`, `Area: ${r.area}${r.strapper ? ` (strapper #${r.strapper})` : ''}`,
+  `What happened: ${r.happened.join(', ') || '–'}`, `Type: ${r.type || '–'} · ${P.oem} ${r.oem || '–'}`, r.details ? `Details: ${r.details}` : '', `Repair: ${r.repairs.join(', ') || '–'}`, `Fixed: ${r.fixed || '–'}`,
+  `Reported by: ${r.reportedBy || '–'} · Repaired by: ${r.repairedBy || '–'} · Supervisor: ${r.sup || '–'}`].filter(Boolean).join('\n');
+
+let last = null;
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const r = collect(), miss = [];
+  if (!r.date) miss.push('date'); if (!r.shift) miss.push('shift'); if (r.hour == null) miss.push('start hour'); if (r.mins == null) miss.push('total downtime'); if (!r.area) miss.push('area'); if (!r.type) miss.push('type');
+  if (miss.length) { $('err').textContent = 'Still needed: ' + miss.join(', ') + '.'; return; }
+  $('err').textContent = ''; last = r;
+  const all = store.get(); all.push(r); store.set(all);
+  $('sumTitle').textContent = `${P.long} · ${r.date}`;
+  const rows = [['Shift', `${r.shift} (${r.len || '?'})`], ['Started', `${r.hour}${r.minute || ':00'}`], ['Downtime', `${r.mins} minutes`], ['Area', r.area + (r.strapper ? ` · strapper #${r.strapper}` : '')], ['What happened', r.happened.join(', ') || '–'], ['Type', r.type], [P.oem, r.oem || '–'], ['Details', r.details || '–'], ['Repair', r.repairs.join(', ') || '–'], ['Fixed?', r.fixed || '–'], ['Reported by', r.reportedBy || '–'], ['Repaired by', r.repairedBy || '–'], ['Supervisor', r.sup || '–']];
+  $('sum').innerHTML = '<table>' + rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') + '</table>';
+  $('form').hidden = true; $('done').hidden = false; window.scrollTo(0, 0); renderSaved();
+});
+const toast = (t) => { $('toast').textContent = t; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 1800); };
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied'); } catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch (_) { toast('Copy failed'); } ta.remove(); } }
+$('copyRow').onclick = () => last && copy(toRow(last));
+$('share').onclick = async () => { if (!last) return; const text = toText(last); if (navigator.share) { try { await navigator.share({title: `Downtime event – ${P.name}`, text}); return; } catch (e) { if (e.name === 'AbortError') return; } } location.href = `mailto:?subject=${encodeURIComponent(`Downtime event – ${P.name} – ${last.date}`)}&body=${encodeURIComponent(text)}`; };
+$('print').onclick = () => window.print();
+$('again').onclick = () => { location.href = location.pathname + '?plant=' + key; };
+function renderSaved() {
+  const all = store.get(); $('savedCard').hidden = !all.length;
+  $('saved').innerHTML = all.slice().reverse().map((r) => `<li><b>${esc(r.date)}</b> ${esc(r.shift || '')} · ${esc(r.area || '')} · ${esc(r.mins ?? '?')} min</li>`).join('');
+}
+$('copyAll').onclick = () => { const all = store.get(); if (all.length) copy(all.map(toRow).join('\n')); };
+$('clearAll').onclick = () => { if (confirm('Clear the reports saved on this phone?')) { store.set([]); renderSaved(); } };
+renderSaved();
+</script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#276b5f">
+<meta name="robots" content="noindex, nofollow">
+<title>Kainai Forage · Maintenance</title>
+<link rel="icon" href="../assets/logo.png">
+<style>
+  :root {
+    --kf-teal: #276b5f; --kf-teal-dark: #1d5248; --kf-lime: #85c883; --amber: #e0a33a; --red: #b3412f;
+    --sb: #9fb4ad; /* Sea Biscuit (old plant) */
+    --st: #276b5f; /* Steffany (new plant) */
+    --bg: #f2f6f4; --panel: #fff; --fg: #17241f; --muted: #5f6f69; --line: #dde6e2; --grid: #e8eeeb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1614; --panel: #15221f; --fg: #eaf2ef; --muted: #93a6a0; --line: #243631; --grid: #1e2e2a; --st: #4fa08f; --sb: #5d716b; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 14px 14px 48px; display: flex; flex-direction: column; gap: 16px; }
+  .hero { position: relative; overflow: hidden; border-radius: 18px; padding: 18px 20px 20px; color: #fff; background: var(--kf-teal); box-shadow: 0 10px 30px rgba(29,82,72,.28); }
+  .hero::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--kf-lime); }
+  .hero::after { content: ""; position: absolute; right: -60px; top: -70px; width: 220px; height: 220px; border-radius: 50%; border: 30px solid rgba(133,200,131,.10); }
+  .brand { display: flex; align-items: center; justify-content: space-between; gap: 14px; position: relative; z-index: 1; }
+  .brand img { height: 60px; width: auto; display: block; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .nav a, .nav button { font: inherit; font-size: 13px; font-weight: 700; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.12); border: 0; cursor: pointer; }
+  h1 { font-weight: 800; font-size: 30px; letter-spacing: -.01em; margin: 12px 0 0; position: relative; z-index: 1; }
+  .sub { color: rgba(255,255,255,.85); font-size: 14px; margin: 6px 0 0; position: relative; z-index: 1; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  .card h2 { font-size: 17px; margin: 0 0 2px; }
+  .card .desc { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; position: relative; overflow: hidden; }
+  .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--kf-teal); }
+  .kpi.bad::before { background: var(--red); } .kpi.warn::before { background: var(--amber); } .kpi.good::before { background: var(--kf-lime); }
+  .kpi .lab { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .kpi .val { font-size: 30px; font-weight: 800; letter-spacing: -.01em; margin: 4px 0 2px; }
+  .kpi .val small { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .kpi .foot { font-size: 13px; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } h1 { font-size: 24px; } .brand img { height: 46px; } }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .scroll svg { min-width: 680px; }
+  .tw { overflow-x: auto; }
+  td:first-child { white-space: nowrap; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { fill: var(--muted); font-size: 11px; }
+  svg .v { fill: var(--fg); font-weight: 700; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--kf-teal); padding: 6px; white-space: nowrap; }
+  td { border-bottom: 1px solid var(--line); padding: 7px 6px; vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill.bad { background: rgba(179,65,47,.14); color: var(--red); } .pill.ok { background: rgba(133,200,131,.25); }
+  .notes { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+  .note { border-left: 4px solid var(--line); padding: 4px 10px; font-size: 13px; }
+  .note.p1 { border-color: var(--sb); } .note.p2 { border-color: var(--st); }
+  .note b { font-size: 12px; } .note span { color: var(--muted); font-size: 12px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  input[type=number] { font: inherit; font-size: 16px; width: 130px; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); }
+  /* lock screen */
+  .lock { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .lockbox { width: 100%; max-width: 380px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.12); }
+  .lockbox .top { background: var(--kf-teal); padding: 22px; text-align: center; border-bottom: 5px solid var(--kf-lime); }
+  .lockbox .top img { height: 70px; }
+  .lockbox form { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .lockbox h2 { margin: 0; font-size: 20px; }
+  .lockbox p { margin: 0; color: var(--muted); font-size: 14px; }
+  .lockbox input[type=password] { font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); width: 100%; }
+  .lockbox input[type=password]:focus { outline: none; border-color: var(--kf-teal); }
+  .lockbox label.rem { font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .lockbox button { font: inherit; font-size: 17px; font-weight: 700; padding: 13px; border-radius: 10px; border: 0; background: var(--kf-teal); color: #fff; cursor: pointer; }
+  .lockbox .err { color: var(--red); font-size: 14px; font-weight: 600; min-height: 1.2em; }
+  .lockbox .back { text-align: center; font-size: 14px; padding: 0 20px 18px; }
+  .lockbox .back a { color: var(--kf-teal); }
+  .excl { font-size: 13px; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(224,163,58,.14); }
+  details.chk { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+  details.chk summary { cursor: pointer; padding: 10px 0; font-weight: 700; font-size: 14px; }
+  tr.ex td { color: var(--muted); }
+  [hidden] { display: none !important; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabs button { font: inherit; font-size: 15px; font-weight: 800; padding: 10px 18px; border-radius: 999px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+  .tabs button.on { background: var(--kf-teal); border-color: var(--kf-teal); color: #fff; }
+  select { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--panel); color: var(--fg); }
+  .rep h3 { font-size: 14px; margin: 16px 0 6px; color: var(--kf-teal); letter-spacing: .02em; }
+  .rep p { font-size: 13px; margin: 4px 0; }
+  .rep table { font-size: 12px; margin: 4px 0 8px; }
+  details.rp { border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; margin-top: 10px; background: var(--panel); }
+  details.rp summary { cursor: pointer; padding: 12px 0; font-weight: 800; font-size: 15px; }
+  td.wr { white-space: normal; min-width: 180px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="hero">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="Kainai Forage">
+      <nav class="nav"><a href="../">Hub</a><a href="../dashboard/">Production</a><a href="../events/?plant=new">Event report</a></nav>
+    </div>
+    <h1>Maintenance</h1>
+    <p class="sub" id="sub"></p>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2 id="avtitle">Availability by month</h2>
+      <p class="desc">Uptime ÷ scheduled time, 16 scheduled hours a day. Labels show downtime minutes.</p>
+      <div id="avail"></div>
+    </section>
+    <section class="card">
+      <h2 id="cmtitle">This month, day by day</h2>
+      <p class="desc">Downtime minutes per day, by shift.</p>
+      <div class="scroll" id="cal"></div>
+      <div class="legend"><span><i style="background:var(--st)"></i>Day shift</span><span><i style="background:var(--sb)"></i>Night shift</span></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2 id="artitle">Downtime by area</h2>
+    <p class="desc">Since the first logged event. Minutes lost and number of events for each area.</p>
+    <div class="grid2" style="gap:20px"><div id="areas"></div><div class="tw" id="areatable"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Event log</h2>
+    <div class="row" style="margin:4px 0 10px"><span class="desc" style="margin:0">Newest first.</span>
+      <label class="desc" style="margin:0">Area <select id="areaf"><option value="">All areas</option></select></label>
+      <label class="desc" style="margin:0">Month <select id="monf"><option value="">All months</option></select></label></div>
+    <div class="tw" id="log"></div>
+  </section>
+
+  <section class="card">
+    <h2>Monthly maintenance reports</h2>
+    <p class="desc">From the KPI workbook. Actions are recommendations, not completed work.</p>
+    <div id="reports"></div>
+  </section>
+</div>
+
+<script>
+const D0 = __DATA__;
+const $ = (id) => document.getElementById(id);
+const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', {maximumFractionDigits: d, minimumFractionDigits: d});
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const D = (s) => new Date(s + 'T00:00:00Z');
+const nice = (s, o = {month: 'short', day: 'numeric', year: 'numeric'}) => D(s).toLocaleDateString('en-US', {...o, timeZone: 'UTC'});
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAYMIN = 16 * 60;
+const dim = (ym) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); };
+const daysBetween = (a, b) => Math.round((D(b) - D(a)) / 864e5) + 1;
+const axis = (v) => { v = Math.max(v, 1); const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); return {max: Math.ceil(v / step) * step, step}; };
+const pct = (x) => `${fmt(x * 100, 2)}%`;
+$('sub').textContent = `From ${D0.source} · events through ${nice(D0.through)} · built ${nice(D0.built)}`;
+
+const months = []; { let ym = D0.start.slice(0, 7); while (ym <= D0.through.slice(0, 7)) { months.push(ym); const [y, m] = ym.split('-').map(Number); ym = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; } }
+
+let plant = location.hash === '#old' ? 'old' : 'new';
+$('tabs').innerHTML = Object.entries(D0.plants).map(([k, p]) => `<button type="button" data-k="${k}">${esc(p.long)}</button>`).join('');
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; plant = b.dataset.k; history.replaceState(null, '', '#' + plant); render(); });
+
+function render() {
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.k === plant));
+  const P = D0.plants[plant];
+  const E = P.events.filter((e) => e.date <= D0.through);
+  const down = E.reduce((a, e) => a + e.min, 0);
+  const unplanned = E.filter((e) => /unplanned/i.test(e.kind)).length;
+  // Workbook basis: availability on full months, MTBF on scheduled time through the "through" date.
+  const fullSched = months.reduce((a, m) => a + dim(m) * DAYMIN, 0);
+  const avail = 1 - down / fullSched;
+  const sched = daysBetween(D0.start, D0.through) * DAYMIN;
+  const mtbf = unplanned ? (sched - down) / 60 / unplanned : null;
+  const mttr = E.length ? down / E.length : null;
+  const cur = D0.through.slice(0, 7), curE = E.filter((e) => e.date.startsWith(cur));
+  const curDown = curE.reduce((a, e) => a + e.min, 0), curSched = Number(D0.through.slice(8)) * DAYMIN;
+  const cls = (v, good, warn, lower) => lower ? (v <= good ? 'good' : v <= warn ? 'warn' : 'bad') : (v >= good ? 'good' : v >= warn ? 'warn' : 'bad');
+  $('kpis').innerHTML = [
+    {c: cls(avail, .98, .95), lab: `Availability since ${nice(D0.start, {month: 'short', year: 'numeric'})}`, val: pct(avail), foot: `${fmt(down)} min down of ${fmt(fullSched)} scheduled (full months)`},
+    {c: cls(mtbf || 0, 60, 24), lab: 'MTBF', val: mtbf == null ? '–' : `${fmt(mtbf, 2)} <small>hours</small>`, foot: `Operating hours between unplanned stops · ${unplanned} failures`},
+    {c: cls(mttr || 0, 30, 90, true), lab: 'MTTR', val: mttr == null ? '–' : `${fmt(mttr, 1)} <small>min/event</small>`, foot: `${E.length} events since ${nice(D0.start, {month: 'short', day: 'numeric'})}`},
+    {c: cls(1 - curDown / curSched, .98, .95), lab: `${MON[Number(cur.slice(5)) - 1]} so far`, val: `${curE.length} <small>events</small>`, foot: `${fmt(curDown)} min down · ${pct(1 - curDown / curSched)} available to ${nice(D0.through, {month: 'short', day: 'numeric'})}`},
+  ].map((k) => `<div class="kpi ${k.c}"><div class="lab">${k.lab}</div><div class="val">${k.val}</div><div class="foot">${k.foot}</div></div>`).join('');
+
+  // availability by month
+  {
+    const rows = months.map((m) => { const d = E.filter((e) => e.date.startsWith(m)).reduce((a, e) => a + e.min, 0); const s = m === cur ? curSched : dim(m) * DAYMIN; return {m, d, a: 1 - d / s, n: E.filter((e) => e.date.startsWith(m)).length}; });
+    const W = 500, H = 240, L = 44, T = 20, B = 26, ih = H - T - B, iw = W - L - 10;
+    const lo = Math.max(0, Math.floor(Math.min(...rows.map((r) => r.a), .9) * 50) / 50); // floor to 2%
+    const y = (v) => T + ih - (v - lo) / (1 - lo) * ih, bw = iw / rows.length;
+    let g = '';
+    for (let v = lo; v <= 1.0001; v += (1 - lo) / 4) g += `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v * 100, 1)}%</text>`;
+    rows.forEach((r, i) => {
+      const x = L + i * bw + bw * .2, w = bw * .6;
+      g += `<rect x="${x}" y="${y(r.a)}" width="${w}" height="${y(lo) - y(r.a)}" fill="${r.a < .95 ? 'var(--red)' : r.a < .98 ? 'var(--amber)' : 'var(--st)'}" fill-opacity=".85"><title>${MON[Number(r.m.slice(5)) - 1]}: ${pct(r.a)} · ${fmt(r.d)} min down · ${r.n} events</title></rect>`;
+      g += `<text class="v" x="${x + w / 2}" y="${y(r.a) - 16}" text-anchor="middle">${fmt(r.a * 100, 1)}%</text><text x="${x + w / 2}" y="${y(r.a) - 4}" text-anchor="middle">${fmt(r.d)} min</text>`;
+      g += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${MON[Number(r.m.slice(5)) - 1]}${r.m === cur ? ' (so far)' : ''}</text>`;
+    });
+    $('avail').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Availability by month">${g}</svg>`;
+  }
+
+  // current month by day & shift
+  {
+    const n = dim(cur), rows = Array.from({length: n}, (_, i) => { const ds = `${cur}-${String(i + 1).padStart(2, '0')}`; const es = E.filter((e) => e.date === ds); return {d: i + 1, day: es.filter((e) => /day/i.test(e.shift)).reduce((a, e) => a + e.min, 0), night: es.filter((e) => /night/i.test(e.shift)).reduce((a, e) => a + e.min, 0)}; });
+    const W = 620, H = 220, L = 36, T = 14, B = 24, ih = H - T - B, iw = W - L - 8;
+    const {max, step} = axis(Math.max(60, ...rows.map((r) => r.day + r.night)));
+    const y = (v) => T + ih - v / max * ih, bw = iw / n;
+    let g = '';
+    for (let v = 0; v <= max + 1e-9; v += step) g += `<line x1="${L}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+    rows.forEach((r, i) => {
+      const x = L + i * bw + bw * .15, w = bw * .7;
+      if (r.day) g += `<rect x="${x}" y="${y(r.day)}" width="${w}" height="${y(0) - y(r.day)}" fill="var(--st)"><title>${MON[Number(cur.slice(5)) - 1]} ${r.d} day shift: ${r.day} min</title></rect>`;
+      if (r.night) g += `<rect x="${x}" y="${y(r.day + r.night)}" width="${w}" height="${y(r.day) - y(r.day + r.night)}" fill="var(--sb)"><title>${MON[Number(cur.slice(5)) - 1]} ${r.d} night shift: ${r.night} min</title></rect>`;
+      if (r.day + r.night) g += `<text class="v" x="${x + w / 2}" y="${y(r.day + r.night) - 4}" text-anchor="middle">${r.day + r.night}</text>`;
+      if (i % 2 === 0) g += `<text x="${x + w / 2}" y="${H - 7}" text-anchor="middle">${r.d}</text>`;
+    });
+    $('cmtitle').textContent = `${MON[Number(cur.slice(5)) - 1]} so far: ${fmt(curDown)} min down in ${curE.length} events`;
+    $('cal').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Downtime minutes per day this month">${g}</svg>`;
+  }
+
+  // areas
+  {
+    const by = new Map();
+    for (const e of E) { const k = e.area || 'Not recorded'; const a = by.get(k) || {area: k, min: 0, n: 0, day: 0, night: 0}; a.min += e.min; a.n++; if (/night/i.test(e.shift)) a.night += e.min; else a.day += e.min; by.set(k, a); }
+    const rows = [...by.values()].sort((a, b) => b.min - a.min);
+    const top = rows[0];
+    $('artitle').textContent = top ? `Downtime by area: ${top.area} is ${fmt(top.min / down * 100)}% of minutes lost` : 'Downtime by area';
+    const W = 500, rowH = 26, L = 150, H = rows.length * rowH + 6, iw = W - L - 70, max = Math.max(1, ...rows.map((r) => r.min));
+    let g = '';
+    rows.forEach((r, i) => {
+      const yy = 3 + i * rowH;
+      g += `<text x="${L - 8}" y="${yy + 16}" text-anchor="end" style="fill:var(--fg)">${esc(r.area)}</text>`;
+      g += `<rect x="${L}" y="${yy + 4}" width="${r.min / max * iw}" height="${rowH - 10}" rx="3" fill="${i === 0 ? 'var(--red)' : 'var(--st)'}" fill-opacity="${i === 0 ? .8 : 1}"><title>${esc(r.area)}: ${fmt(r.min)} min in ${r.n} events</title></rect>`;
+      g += `<text class="v" x="${L + r.min / max * iw + 6}" y="${yy + 16}">${fmt(r.min)}</text>`;
+    });
+    $('areas').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Downtime minutes by area">${g}</svg>`;
+    $('areatable').innerHTML = '<table><thead><tr><th>Area</th><th class="n">Events</th><th class="n">Min</th><th class="n">Share</th><th class="n">Min/event</th><th class="n">Day / night min</th></tr></thead><tbody>' +
+      rows.map((r) => `<tr><td>${esc(r.area)}</td><td class="n">${r.n}</td><td class="n"><b>${fmt(r.min)}</b></td><td class="n">${fmt(r.min / down * 100)}%</td><td class="n">${fmt(r.min / r.n)}</td><td class="n">${fmt(r.day)} / ${fmt(r.night)}</td></tr>`).join('') +
+      `<tr><td><b>Total</b></td><td class="n"><b>${E.length}</b></td><td class="n"><b>${fmt(down)}</b></td><td class="n">100%</td><td class="n">${fmt(down / Math.max(E.length, 1))}</td><td class="n">${fmt(rows.reduce((a, r) => a + r.day, 0))} / ${fmt(rows.reduce((a, r) => a + r.night, 0))}</td></tr></tbody></table>`;
+    const af = $('areaf'), keep = af.value;
+    af.innerHTML = '<option value="">All areas</option>' + rows.map((r) => `<option>${esc(r.area)}</option>`).join('');
+    af.value = rows.some((r) => r.area === keep) ? keep : '';
+    const mf = $('monf'), keepM = mf.value;
+    mf.innerHTML = '<option value="">All months</option>' + months.slice().reverse().map((m) => `<option value="${m}">${MON[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}</option>`).join('');
+    mf.value = keepM;
+  }
+  renderLog();
+
+  // reports
+  {
+    const reps = D0.reports.filter((r) => r.plant === plant || (plant === 'new' && !/OLD/i.test(r.title) && !/NEW/i.test(r.title)));
+    const isPct = (h) => /availability|share/i.test(h || '');
+    const cell = (v, h) => typeof v === 'number' ? (isPct(h) && v <= 1 ? `${fmt(v * 100, 1)}%` : fmt(v, Number.isInteger(v) ? 0 : 1)) : esc(v);
+    $('reports').innerHTML = reps.length ? reps.slice().reverse().map((r, ri) => {
+      let h = '', head = null, inTable = false;
+      for (const row of r.rows) {
+        const first = String(row[0]);
+        if (/^\d\d \|/.test(first)) { if (inTable) { h += '</tbody></table></div>'; inTable = false; } head = null; h += `<h3>${esc(first.replace(/^\d\d \|\s*/, ''))}</h3>`; continue; }
+        if (row.length >= 3) {
+          if (!inTable) { head = row; h += `<div class="tw"><table><thead><tr>${row.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`; inTable = true; continue; }
+          h += `<tr>${row.map((c, i) => `<td class="${typeof c === 'number' ? 'n' : 'wr'}">${cell(c, head && head[i])}</td>`).join('')}</tr>`; continue;
+        }
+        if (inTable) { h += '</tbody></table></div>'; inTable = false; }
+        h += row.length === 2 ? `<p><b>${esc(row[0])}:</b> ${typeof row[1] === 'string' && /^\d{4}-\d\d-\d\d$/.test(row[1]) ? nice(row[1]) : esc(row[1])}</p>` : `<p>${esc(first)}</p>`;
+      }
+      if (inTable) h += '</tbody></table></div>';
+      return `<details class="rp"${ri === 0 ? ' open' : ''}><summary>${esc(r.title)}</summary><div class="rep">${h}</div></details>`;
+    }).join('') : '<p class="desc">No monthly reports for this plant in the workbook yet.</p>';
+  }
+}
+
+function renderLog() {
+  const P = D0.plants[plant], a = $('areaf').value, m = $('monf').value;
+  const rows = P.events.filter((e) => e.date <= D0.through && (!a || e.area === a) && (!m || e.date.startsWith(m))).sort((x, y) => x.date < y.date ? 1 : -1);
+  $('log').innerHTML = rows.length ? '<table><thead><tr><th>Date</th><th>Time</th><th>Shift</th><th class="n">Min</th><th>Area</th><th>Type</th><th>What failed</th><th>Repair</th></tr></thead><tbody>' +
+    rows.map((e) => `<tr><td>${nice(e.date, {month: 'short', day: 'numeric'})}</td><td>${esc(e.time)}</td><td>${esc(e.shift)}</td><td class="n"><b>${fmt(e.min)}</b></td><td>${esc(e.area)}</td><td><span class="pill ${/unplanned/i.test(e.kind) ? 'bad' : 'ok'}">${esc(e.kind || '–')}</span></td><td class="wr">${esc(e.desc)}</td><td class="wr">${esc(e.repair) || '<span class="desc">not recorded</span>'}</td></tr>`).join('') +
+    `</tbody></table><p class="desc" style="margin-top:6px">${rows.length} events · ${fmt(rows.reduce((s, e) => s + e.min, 0))} min</p>` : '<p class="desc">No events match.</p>';
+}
+$('areaf').addEventListener('change', renderLog); $('monf').addEventListener('change', renderLog);
+render();
+</script>
+</body>
+</html>

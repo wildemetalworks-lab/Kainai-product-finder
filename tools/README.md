@@ -12,3 +12,9 @@ Header and index banner show only the map name. Do not add shed count dates.
     node build_dashboard.js plantreports.txt data.json '<password>'   # or --none for no lock
 
 **Daily Equipment Check** (`checklist/index.html`): copy of the Daily-checklist-project-2 page with the hub header. Submits to the same Google Apps Script URL.
+
+**Maintenance** (`maintenance/index.html`): `build_maintenance.py` reads the New/Old Plant Data tabs and the monthly report tabs of the KPI Dashboard workbook into `maintenance_template.html`. KPIs use the workbook's basis (16 scheduled hours a day; availability on full months; MTBF on scheduled time through the build date; MTTR = downtime / events).
+
+    python3 build_maintenance.py "KPI Dashboard.xlsx" <through date>
+
+**Event reports** (`events/index.html`): static page, no build step. Areas and choices per plant are in the PLANTS object at the top of the script, copied from the paper Downtime Event Report forms.

@@ -26,7 +26,10 @@
   a.tile { display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.03); transition: transform .1s ease; }
   a.tile:active { transform: scale(.99); }
   a.tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--kf-teal); }
-  a.tile.check::before { background: var(--kf-lime); } a.tile.dash::before { background: var(--amber); }
+  a.tile.check::before { background: var(--kf-lime); } a.tile.dash::before { background: var(--amber); } a.tile.maint::before { background: var(--kf-teal-dark); } a.tile.ev::before { background: #b3412f; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pair .txt b { font-size: 17px; }
+  @media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }
   .ico { flex: none; width: 54px; height: 54px; border-radius: 14px; background: rgba(39,107,95,.1); display: flex; align-items: center; justify-content: center; color: var(--kf-teal); }
   .ico svg { width: 28px; height: 28px; }
   .txt { flex: 1; min-width: 0; }
@@ -60,6 +63,21 @@
       <div class="txt"><b>Production Dashboard</b><span>Tonnes, shifts, notes and shed totals</span></div>
       <div class="arrow">›</div>
     </a>
+    <a class="tile maint" href="maintenance/">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
+      <div class="txt"><b>Maintenance</b><span>Availability, MTBF, MTTR, downtime by area, event log</span></div>
+      <div class="arrow">›</div>
+    </a>
+    <div class="pair">
+      <a class="tile ev" href="events/?plant=new">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+        <div class="txt"><b>Event Report</b><span>Steffany (new plant)</span></div>
+      </a>
+      <a class="tile ev" href="events/?plant=old">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+        <div class="txt"><b>Event Report</b><span>Sea Biscuit (old plant)</span></div>
+      </a>
+    </div>
   </nav>
   <footer>Kainai Forage Ltd. · Tip: add this page to your home screen.</footer>
 </div>
