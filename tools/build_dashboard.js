@@ -21,16 +21,34 @@ const shifts = rows.map((r) => [r.date, r.plant === 'Plant 1' ? 1 : 2, r.shift[0
 const through = rows.filter((r) => r.mt > 0).map((r) => r.date).sort().at(-1);
 
 const finder = JSON.parse(fs.readFileSync(finderJson, 'utf8'));
+// Shed weight estimate. A "row" is one slice across a bay: 3 bales wide x 6 high = 18 bales
+// (Shed 11: 3 x 5 = 15). Each bale is about 700 kg. Shed 2 (rejects for pickup) and the hoop
+// sheds are left out of the total. Only product lots count; rejects/fines entries are skipped.
+const BALE_T = 0.7, LANES = 3;
+const PER_ROW = (shed) => shed === 'Shed 11' ? 15 : 18;
+const EXCLUDED = (shed) => shed === 'Shed 2' ? 'rejects waiting for pickup' : /^Hoop/i.test(shed) ? 'hoop shed' : '';
 const shedMap = new Map();
+const checks = [];
 for (const r of finder.rows) {
   const name = r.shed.replace('Hoop shed ', 'Hoop ');
-  if (!shedMap.has(name)) shedMap.set(name, {shed: name, bales: 0, lots: new Set(), other: 0});
+  if (!shedMap.has(name)) shedMap.set(name, {shed: name, excluded: EXCLUDED(r.shed), perRow: PER_ROW(r.shed), rows: 0, estBales: 0, counted: 0, lots: new Set(), placements: 0, noCount: 0, other: 0});
   const s = shedMap.get(name);
-  if (r.kind === 'lot') { s.bales += r.bales || 0; s.lots.add(r.lot); } else s.other += r.bales || 0;
+  if (r.kind !== 'lot') { s.other += r.bales || 0; continue; }
+  const lanes = (r.rows && r.rows.length) || 1, pos = r.pto - r.pfrom + 1;
+  const rowsEq = pos * lanes / LANES, est = rowsEq * s.perRow;
+  s.rows += rowsEq; s.estBales += est; s.counted += r.bales || 0; s.lots.add(r.lot); s.placements++;
+  if (!r.bales) s.noCount++;
+  if (!s.excluded) {
+    if (!r.bales) checks.push({shed: name, bay: r.bay, lot: r.lot, counted: null, est: Math.round(est)});
+    else if (r.bales > est * 1.25 || r.bales < est * 0.75) checks.push({shed: name, bay: r.bay, lot: r.lot, counted: r.bales, est: Math.round(est)});
+  }
 }
-const sheds = [...shedMap.values()].map((s) => ({shed: s.shed, bales: s.bales, lots: s.lots.size, other: s.other}));
+const sheds = [...shedMap.values()].map((s) => ({shed: s.shed, excluded: s.excluded, perRow: s.perRow, rows: Math.round(s.rows * 10) / 10,
+  estBales: Math.round(s.estBales), estMT: Math.round(s.estBales * BALE_T), counted: s.counted, countedMT: Math.round(s.counted * BALE_T),
+  lots: s.lots.size, placements: s.placements, noCount: s.noCount, other: s.other}));
+const shedEst = {baleT: BALE_T, lanes: LANES, checks: checks.sort((a, b) => Math.abs((b.counted || 0) - b.est) - Math.abs((a.counted || 0) - a.est))};
 
-const payload = JSON.stringify({built: new Date().toISOString().slice(0, 10), through, map: finder.map, shifts, sheds});
+const payload = JSON.stringify({built: new Date().toISOString().slice(0, 10), through, map: finder.map, shifts, sheds, shedEst});
 // Password "--none" = no lock: the data goes into the page as plain JSON and anyone with the link can read it.
 let blob;
 if (password === '--none') blob = {v: 0, data: JSON.parse(payload)};
@@ -44,4 +62,4 @@ else {
 
 const tpl0 = fs.readFileSync(path.join(__dirname, 'dashboard_template.html'), 'utf8');
 fs.writeFileSync(out, tpl0.replace('__BLOB__', () => JSON.stringify(blob).replace(/</g, '\\u003c')));
-console.log(`${blob.v ? 'locked' : 'NO PASSWORD'}: wrote ${out}: ${rows.length} shift rows through ${through}, ${sheds.length} sheds, ${(payload.length / 1024).toFixed(0)} KB data`);
+console.log(`${blob.v ? 'locked' : 'NO PASSWORD'}: wrote ${out}: ${rows.length} shift rows through ${through}, ${sheds.length} sheds, est ${sheds.filter((x) => !x.excluded).reduce((a, x) => a + x.estMT, 0)} MT in sheds, ${(payload.length / 1024).toFixed(0)} KB data`);

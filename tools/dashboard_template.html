@@ -78,6 +78,10 @@
   .lockbox .err { color: var(--red); font-size: 14px; font-weight: 600; min-height: 1.2em; }
   .lockbox .back { text-align: center; font-size: 14px; padding: 0 20px 18px; }
   .lockbox .back a { color: var(--kf-teal); }
+  .excl { font-size: 13px; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(224,163,58,.14); }
+  details.chk { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+  details.chk summary { cursor: pointer; padding: 10px 0; font-weight: 700; font-size: 14px; }
+  tr.ex td { color: var(--muted); }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -138,24 +142,28 @@
   </div>
 
   <section class="card">
+    <h2 id="shtitle">MT in the sheds</h2>
+    <p class="desc" id="shdesc"></p>
+    <div class="grid2" style="gap:20px">
+      <div id="sheds"></div>
+      <div class="tw" id="shedtable"></div>
+    </div>
+    <p class="excl" id="shexcl"></p>
+    <details class="chk" id="chkwrap"><summary id="chksum">Counts to check</summary><div class="tw" id="checks"></div></details>
+  </section>
+
+  <section class="card">
     <h2>Shed clear-out outlook</h2>
-    <p class="desc">When the sheds are empty at each pace, counting from the day after the latest report. Change the tonnage to try another figure.</p>
-    <div class="row">MT in the sheds: <input type="number" id="stock" value="70000" step="1000" min="0"></div>
+    <p class="desc">When the sheds are empty at each pace, counting from the day after the latest report. Starts from the shed estimate above; change it to try another figure.</p>
+    <div class="row">MT in the sheds: <input type="number" id="stock" value="70000" step="500" min="0"></div>
     <div class="tw" id="outlook" style="margin-top:12px"></div>
   </section>
 
-  <div class="grid2">
-    <section class="card">
-      <h2>Shift notes, last 10 days</h2>
-      <p class="desc">From the daily report notes. Downtime and delays show up here.</p>
-      <div class="notes" id="notes"></div>
-    </section>
-    <section class="card">
-      <h2 id="shtitle">Bales in the sheds</h2>
-      <p class="desc" id="shdesc"></p>
-      <div id="sheds"></div>
-    </section>
-  </div>
+  <section class="card">
+    <h2>Shift notes, last 10 days</h2>
+    <p class="desc">From the daily report notes. Downtime and delays show up here.</p>
+    <div class="notes" id="notes"></div>
+  </section>
 
   <section class="card">
     <h2>Top lots pressed, last 30 days</h2>
@@ -336,23 +344,36 @@ function render(data) {
     $('notes').innerHTML = n.length ? n.map((r) => `<div class="note p${r.plant}"><b>${nice(r.date, {weekday: 'short', month: 'short', day: 'numeric'})} · ${PLANT[r.plant]} ${r.shift === 'D' ? 'day' : 'night'}</b> <span>${fmt(r.mt, 1)} MT</span><br>${esc(r.note)}</div>`).join('') : '<p class="desc">No notes in the last 10 days.</p>';
   }
 
-  // ---------- sheds ----------
+  // ---------- sheds: MT estimate ----------
   {
-    const rows = data.sheds.filter((s) => s.bales + s.other > 0);
-    const tot = rows.reduce((s, r) => s + r.bales, 0);
-    $('shtitle').textContent = `Bales in the sheds: ${fmt(tot)}`;
-    $('shdesc').textContent = `From the ${data.map}. Product lots only; Shed 2 rejects shown in amber.`;
-    const W = 500, rowH = 24, L = 120, H = rows.length * rowH + 6, iw = W - L - 60;
-    const max = Math.max(...rows.map((r) => r.bales + r.other));
+    const E = data.shedEst || {baleT: 0.7, lanes: 3, checks: []};
+    const inc = data.sheds.filter((s) => !s.excluded && s.estMT > 0), exc = data.sheds.filter((s) => s.excluded);
+    const estMT = inc.reduce((a, s) => a + s.estMT, 0), cntMT = inc.reduce((a, s) => a + s.countedMT, 0);
+    const noCount = inc.reduce((a, s) => a + s.noCount, 0);
+    if (estMT > 0) { $('stock').value = estMT; outlook(); }
+    $('shtitle').textContent = `MT in the sheds: about ${fmt(estMT)} MT`;
+    $('shdesc').textContent = `Estimated from the space each lot takes on the ${data.map}: every row across a bay holds 18 bales (3 wide × 6 high; Shed 11 holds 15, 3 × 5), at about ${fmt(E.baleT * 1000)} kg a bale. The bale counts written on the map add up to ${fmt(cntMT)} MT, ${fmt(estMT - cntMT)} MT less, mostly because ${noCount} lot spots have no count written.`;
+    const W = 500, rowH = 26, L = 70, H = inc.length * rowH + 6, iw = W - L - 70;
+    const max = Math.max(...inc.map((r) => Math.max(r.estMT, r.countedMT)));
     let g = '';
-    rows.forEach((r, i) => {
-      const yy = 3 + i * rowH, w1 = r.bales / max * iw, w2 = r.other / max * iw;
-      g += `<text x="${L - 8}" y="${yy + 15}" text-anchor="end" style="fill:var(--fg)">${esc(r.shed)}</text>`;
-      g += `<rect x="${L}" y="${yy + 3}" width="${w1}" height="${rowH - 8}" rx="3" fill="var(--st)"><title>${esc(r.shed)}: ${fmt(r.bales)} bales in ${r.lots} lots</title></rect>`;
-      if (r.other) g += `<rect x="${L + w1}" y="${yy + 3}" width="${w2}" height="${rowH - 8}" rx="3" fill="var(--amber)"><title>${esc(r.shed)}: ${fmt(r.other)} other / rejects</title></rect>`;
-      g += `<text class="v" x="${L + w1 + w2 + 6}" y="${yy + 15}">${fmt(r.bales + r.other)}</text>`;
+    inc.forEach((r, i) => {
+      const yy = 3 + i * rowH;
+      g += `<text x="${L - 8}" y="${yy + 16}" text-anchor="end" style="fill:var(--fg)">${esc(r.shed)}</text>`;
+      g += `<rect x="${L}" y="${yy + 3}" width="${r.estMT / max * iw}" height="${rowH - 10}" rx="3" fill="var(--st)"><title>${esc(r.shed)}: about ${fmt(r.estMT)} MT (${fmt(r.rows, 1)} rows × ${r.perRow} bales)</title></rect>`;
+      g += `<rect x="${L}" y="${yy + rowH - 6}" width="${r.countedMT / max * iw}" height="3" fill="var(--amber)"><title>${esc(r.shed)}: counts on map = ${fmt(r.countedMT)} MT</title></rect>`;
+      g += `<text class="v" x="${L + r.estMT / max * iw + 6}" y="${yy + 15}">${fmt(r.estMT)}</text>`;
     });
-    $('sheds').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bales by shed">${g}</svg>`;
+    $('sheds').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Estimated MT by shed">${g}</svg><div class="legend"><span><i style="background:var(--st)"></i>Estimate from rows</span><span><i style="background:var(--amber);height:4px;vertical-align:3px"></i>From bale counts on the map</span></div>`;
+    let h = '<table><thead><tr><th>Shed</th><th class="n">Rows</th><th class="n">Est. bales</th><th class="n">Est. MT</th><th class="n">Counted MT</th><th class="n">No count</th></tr></thead><tbody>';
+    for (const s of inc) h += `<tr><td>${esc(s.shed)}</td><td class="n">${fmt(s.rows)}</td><td class="n">${fmt(s.estBales)}</td><td class="n"><b>${fmt(s.estMT)}</b></td><td class="n">${fmt(s.countedMT)}</td><td class="n">${s.noCount ? `<span class="pill bad">${s.noCount}</span>` : '0'}</td></tr>`;
+    h += `<tr><td><b>Total</b></td><td class="n"><b>${fmt(inc.reduce((a, s) => a + s.rows, 0))}</b></td><td class="n"><b>${fmt(inc.reduce((a, s) => a + s.estBales, 0))}</b></td><td class="n"><b>${fmt(estMT)}</b></td><td class="n"><b>${fmt(cntMT)}</b></td><td class="n"><b>${noCount}</b></td></tr>`;
+    for (const s of exc) h += `<tr class="ex"><td>${esc(s.shed)}</td><td colspan="5">Not counted: ${esc(s.excluded)}${s.counted + s.other ? ` (${fmt(s.counted + s.other)} bales on map)` : ''}</td></tr>`;
+    $('shedtable').innerHTML = h + '</tbody></table>';
+    $('shexcl').innerHTML = `<b>Not in the total:</b> ${exc.map((s) => esc(s.shed)).join(', ')}. Shed 2 is rejects waiting for pickup; the hoop sheds are left out. Reject and fines entries in other sheds are also left out.`;
+    const miss = E.checks.filter((c) => c.counted == null), off = E.checks.filter((c) => c.counted != null);
+    $('chksum').textContent = `Counts to check: ${miss.length} spots with no count, ${off.length} counts more than 25% off the space they take`;
+    const tbl = (rows, head) => rows.length ? `<table><thead><tr><th>Shed</th><th class="n">Bay</th><th>Lot</th><th class="n">Counted</th><th class="n">Space fits</th></tr></thead><tbody>${rows.map((c) => `<tr><td>${esc(c.shed)}</td><td class="n">${c.bay}</td><td><b>${esc(c.lot)}</b></td><td class="n">${c.counted == null ? '–' : fmt(c.counted)}</td><td class="n">${fmt(c.est)}</td></tr>`).join('')}</tbody></table>` : '';
+    $('checks').innerHTML = `<p class="desc" style="margin:4px 0 8px">"Space fits" = bales that fit in the rows the lot takes on the map. A big gap means the count, the drawing, or both need a look.</p>` + tbl(off, 'off') + (miss.length ? `<p class="desc" style="margin:12px 0 6px"><b>No count written</b></p>` + tbl(miss) : '');
   }
 
   // On phones the wide charts scroll sideways: start them at the latest data.
