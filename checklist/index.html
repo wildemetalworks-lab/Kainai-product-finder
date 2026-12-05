@@ -193,7 +193,7 @@
         <input type="text" id="operator" required>
 
         <label for="equipmentId">Equipment ID / Number</label>
-        <input type="text" id="equipmentId" required>
+        <select id="equipmentId" required disabled><option value="">-- Select equipment type first --</option></select>
 
         <!-- Forklift Checklist -->
         <div id="forklift-checklist" class="checklist">
@@ -231,11 +231,21 @@
 // Auto-set today's date
 document.getElementById('date').valueAsDate = new Date();
 
+// Kainai assets by equipment type
+const ASSETS = {
+    loader: ['FEL100', 'FEL200', 'FEL400', 'FEL500', 'FEL600', 'FEL700', 'FEL800'],
+    forklift: ['FLT100', 'FLT200', 'FLT500', 'FLT600'],
+};
 // Show correct checklist
 document.getElementById('equipment').addEventListener('change', function() {
     const val = this.value;
     document.getElementById('forklift-checklist').classList.toggle('active', val === 'forklift');
     document.getElementById('loader-checklist').classList.toggle('active', val === 'loader');
+    // Equipment ID choices for the selected type
+    const ids = val ? ASSETS[val] : [];
+    const sel = document.getElementById('equipmentId');
+    sel.innerHTML = ids.length ? '<option value="">-- Select unit --</option>' + ids.map((id) => `<option value="${id}">${id}</option>`).join('') : '<option value="">-- Select equipment type first --</option>';
+    sel.disabled = !ids.length;
 });
 
 // Pass/Fail exclusive + red styling
