@@ -194,7 +194,11 @@ async function tryUnlock(pw, remember) {
 }
 $('unlock').addEventListener('submit', (e) => { e.preventDefault(); tryUnlock($('pw').value, $('remember').checked); });
 $('lockbtn').addEventListener('click', () => { store.clear(); location.reload(); });
-const saved = store.get(); if (saved) tryUnlock(saved, true);
+// Run after the whole script has loaded, so the helpers below exist.
+document.addEventListener('DOMContentLoaded', () => {
+  if (BLOB.v === 0) { $('lock').hidden = true; $('app').hidden = false; $('lockbtn').hidden = true; render(BLOB.data); }
+  else { const saved = store.get(); if (saved) tryUnlock(saved, true); }
+});
 
 // ---------- helpers ----------
 const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', {maximumFractionDigits: d, minimumFractionDigits: d});

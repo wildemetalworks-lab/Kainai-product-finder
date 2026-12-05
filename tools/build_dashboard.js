@@ -31,12 +31,17 @@ for (const r of finder.rows) {
 const sheds = [...shedMap.values()].map((s) => ({shed: s.shed, bales: s.bales, lots: s.lots.size, other: s.other}));
 
 const payload = JSON.stringify({built: new Date().toISOString().slice(0, 10), through, map: finder.map, shifts, sheds});
-const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), iter = 310000;
-const key = crypto.pbkdf2Sync(password, salt, iter, 32, 'sha256');
-const c = crypto.createCipheriv('aes-256-gcm', key, iv);
-const ct = Buffer.concat([c.update(payload, 'utf8'), c.final(), c.getAuthTag()]);
-const blob = {v: 1, iter, salt: salt.toString('base64'), iv: iv.toString('base64'), ct: ct.toString('base64')};
+// Password "--none" = no lock: the data goes into the page as plain JSON and anyone with the link can read it.
+let blob;
+if (password === '--none') blob = {v: 0, data: JSON.parse(payload)};
+else {
+  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), iter = 310000;
+  const key = crypto.pbkdf2Sync(password, salt, iter, 32, 'sha256');
+  const c = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const ct = Buffer.concat([c.update(payload, 'utf8'), c.final(), c.getAuthTag()]);
+  blob = {v: 1, iter, salt: salt.toString('base64'), iv: iv.toString('base64'), ct: ct.toString('base64')};
+}
 
-const tpl = fs.readFileSync(path.join(__dirname, 'dashboard_template.html'), 'utf8');
-fs.writeFileSync(out, tpl.replace('__BLOB__', JSON.stringify(blob)));
-console.log(`wrote ${out}: ${rows.length} shift rows through ${through}, ${sheds.length} sheds, ${(payload.length / 1024).toFixed(0)} KB data`);
+const tpl0 = fs.readFileSync(path.join(__dirname, 'dashboard_template.html'), 'utf8');
+fs.writeFileSync(out, tpl0.replace('__BLOB__', () => JSON.stringify(blob).replace(/</g, '\\u003c')));
+console.log(`${blob.v ? 'locked' : 'NO PASSWORD'}: wrote ${out}: ${rows.length} shift rows through ${through}, ${sheds.length} sheds, ${(payload.length / 1024).toFixed(0)} KB data`);

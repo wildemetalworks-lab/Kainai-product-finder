@@ -9,6 +9,6 @@ Header and index banner show only the map name. Do not add shed count dates.
 
 **Production Dashboard** (`dashboard/index.html`): `build_dashboard.js` reads the text of `2026 Plant Reports.xlsm` (one row per plant shift, via `loaders.js`) and the Finder's data.json (bales per shed), encrypts it with the dashboard password and drops it into `dashboard_template.html`.
 
-    node build_dashboard.js plantreports.txt data.json '<password>'
+    node build_dashboard.js plantreports.txt data.json '<password>'   # or --none for no lock
 
 **Daily Equipment Check** (`checklist/index.html`): copy of the Daily-checklist-project-2 page with the hub header. Submits to the same Google Apps Script URL.
