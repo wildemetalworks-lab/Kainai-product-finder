@@ -18,3 +18,5 @@ Header and index banner show only the map name. Do not add shed count dates.
     python3 build_maintenance.py "KPI Dashboard.xlsx" <through date>
 
 **Event reports** (`events/index.html`): static page, no build step. Areas and choices per plant are in the PLANTS object at the top of the script, copied from the paper Downtime Event Report forms.
+
+**Auto-refresh**: after any rebuild, run `python3 tools/stamp.py` before committing. It stamps every page and writes `version.json`; pages compare their stamp with `version.json` and reload themselves if a phone has an old copy cached.
