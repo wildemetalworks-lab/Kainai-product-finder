@@ -1,7 +1,13 @@
-# Kainai Forage · Product Finder
+# Kainai Forage · Operations Hub
 
-A phone-friendly lookup for loader operators: type a lot number and see which shed and bay it's in, the bale count, and the lots beside it. Includes a printable A–Z lot index.
+One link for the plants: https://wildemetalworks-lab.github.io/Kainai-product-finder/
 
-Built from the KFLP Updated Shed Maps workbook. The page is a snapshot: the map date shows at the top. It is rebuilt and pushed here whenever the shed map is updated.
+| Page | Path | Who |
+|---|---|---|
+| Product Finder | `finder/` | Loader operators: type a lot number, get shed, bay, bale count and whether it needs shuffling. Printable A–Z index. |
+| Daily Equipment Check | `checklist/` | Forklift and loader pre-shift check. Submits to the Google Sheet through the Apps Script endpoint. |
+| Production Dashboard | `dashboard/` | Supervisors and managers. Password-locked. |
 
-Live page (GitHub Pages): https://wildemetalworks-lab.github.io/Kainai-product-finder/
+The Production Dashboard's numbers are encrypted in the page (AES-256-GCM, key from the password with PBKDF2-SHA256). Without the password the page only shows a lock screen. The password is not stored in this repo.
+
+All pages are snapshots, rebuilt and pushed here when the shed map or plant report is updated.

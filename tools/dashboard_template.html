@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#276b5f">
+<meta name="robots" content="noindex, nofollow">
+<title>Kainai Forage · Production Dashboard</title>
+<link rel="icon" href="../assets/logo.png">
+<style>
+  :root {
+    --kf-teal: #276b5f; --kf-teal-dark: #1d5248; --kf-lime: #85c883; --amber: #e0a33a; --red: #b3412f;
+    --sb: #9fb4ad; /* Sea Biscuit (old plant) */
+    --st: #276b5f; /* Steffany (new plant) */
+    --bg: #f2f6f4; --panel: #fff; --fg: #17241f; --muted: #5f6f69; --line: #dde6e2; --grid: #e8eeeb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1614; --panel: #15221f; --fg: #eaf2ef; --muted: #93a6a0; --line: #243631; --grid: #1e2e2a; --st: #4fa08f; --sb: #5d716b; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 14px 14px 48px; display: flex; flex-direction: column; gap: 16px; }
+  .hero { position: relative; overflow: hidden; border-radius: 18px; padding: 18px 20px 20px; color: #fff; background: var(--kf-teal); box-shadow: 0 10px 30px rgba(29,82,72,.28); }
+  .hero::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--kf-lime); }
+  .hero::after { content: ""; position: absolute; right: -60px; top: -70px; width: 220px; height: 220px; border-radius: 50%; border: 30px solid rgba(133,200,131,.10); }
+  .brand { display: flex; align-items: center; justify-content: space-between; gap: 14px; position: relative; z-index: 1; }
+  .brand img { height: 60px; width: auto; display: block; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .nav a, .nav button { font: inherit; font-size: 13px; font-weight: 700; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.12); border: 0; cursor: pointer; }
+  h1 { font-weight: 800; font-size: 30px; letter-spacing: -.01em; margin: 12px 0 0; position: relative; z-index: 1; }
+  .sub { color: rgba(255,255,255,.85); font-size: 14px; margin: 6px 0 0; position: relative; z-index: 1; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  .card h2 { font-size: 17px; margin: 0 0 2px; }
+  .card .desc { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; position: relative; overflow: hidden; }
+  .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--kf-teal); }
+  .kpi.bad::before { background: var(--red); } .kpi.warn::before { background: var(--amber); } .kpi.good::before { background: var(--kf-lime); }
+  .kpi .lab { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .kpi .val { font-size: 30px; font-weight: 800; letter-spacing: -.01em; margin: 4px 0 2px; }
+  .kpi .val small { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .kpi .foot { font-size: 13px; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } h1 { font-size: 24px; } .brand img { height: 46px; } }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .scroll svg { min-width: 680px; }
+  .tw { overflow-x: auto; }
+  td:first-child { white-space: nowrap; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { fill: var(--muted); font-size: 11px; }
+  svg .v { fill: var(--fg); font-weight: 700; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--kf-teal); padding: 6px; white-space: nowrap; }
+  td { border-bottom: 1px solid var(--line); padding: 7px 6px; vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill.bad { background: rgba(179,65,47,.14); color: var(--red); } .pill.ok { background: rgba(133,200,131,.25); }
+  .notes { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+  .note { border-left: 4px solid var(--line); padding: 4px 10px; font-size: 13px; }
+  .note.p1 { border-color: var(--sb); } .note.p2 { border-color: var(--st); }
+  .note b { font-size: 12px; } .note span { color: var(--muted); font-size: 12px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  input[type=number] { font: inherit; font-size: 16px; width: 130px; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); }
+  /* lock screen */
+  .lock { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .lockbox { width: 100%; max-width: 380px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.12); }
+  .lockbox .top { background: var(--kf-teal); padding: 22px; text-align: center; border-bottom: 5px solid var(--kf-lime); }
+  .lockbox .top img { height: 70px; }
+  .lockbox form { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .lockbox h2 { margin: 0; font-size: 20px; }
+  .lockbox p { margin: 0; color: var(--muted); font-size: 14px; }
+  .lockbox input[type=password] { font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); width: 100%; }
+  .lockbox input[type=password]:focus { outline: none; border-color: var(--kf-teal); }
+  .lockbox label.rem { font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .lockbox button { font: inherit; font-size: 17px; font-weight: 700; padding: 13px; border-radius: 10px; border: 0; background: var(--kf-teal); color: #fff; cursor: pointer; }
+  .lockbox .err { color: var(--red); font-size: 14px; font-weight: 600; min-height: 1.2em; }
+  .lockbox .back { text-align: center; font-size: 14px; padding: 0 20px 18px; }
+  .lockbox .back a { color: var(--kf-teal); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <div class="lockbox">
+    <div class="top"><img src="../assets/logo.png" alt="Kainai Forage"></div>
+    <form id="unlock">
+      <h2>Production Dashboard</h2>
+      <p>Enter the dashboard password.</p>
+      <input type="password" id="pw" autocomplete="current-password" placeholder="Password" required>
+      <label class="rem"><input type="checkbox" id="remember" checked> Remember on this device</label>
+      <div class="err" id="err"></div>
+      <button type="submit" id="go">Unlock</button>
+    </form>
+    <div class="back"><a href="../">← Back to Kainai hub</a></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header class="hero">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="Kainai Forage">
+      <nav class="nav"><a href="../">Hub</a><a href="../finder/">Product Finder</a><a href="../checklist/">Daily Check</a><button id="lockbtn" type="button">Lock</button></nav>
+    </div>
+    <h1>Production Dashboard</h1>
+    <p class="sub" id="sub"></p>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <h2 id="mtitle">MT pressed by month</h2>
+    <p class="desc">Both plants, 2026. Dashed line = 6,000 MT target. The current month shows the projection as an outline.</p>
+    <div class="scroll" id="monthly"></div>
+    <div class="legend"><span><i style="background:var(--st)"></i>Steffany (new plant)</span><span><i style="background:var(--sb)"></i>Sea Biscuit (old plant)</span></div>
+  </section>
+
+  <section class="card">
+    <h2 id="dtitle">Last 30 days, day by day</h2>
+    <p class="desc">MT per day. Dashed line = 197 MT a day, the pace for 6,000 MT a month.</p>
+    <div class="scroll" id="daily"></div>
+    <div class="legend"><span><i style="background:var(--st)"></i>Steffany</span><span><i style="background:var(--sb)"></i>Sea Biscuit</span></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Shifts, last 30 days</h2>
+      <p class="desc">A shift that logged 0 MT counts as not run (day off, crew, breakdown or no product).</p>
+      <div class="tw" id="shifts"></div>
+    </section>
+    <section class="card">
+      <h2>MT per shift that ran</h2>
+      <p class="desc">Average tonnes on shifts that pressed, by month.</p>
+      <div id="rate"></div>
+      <div class="legend"><span><i style="background:var(--st)"></i>Steffany</span><span><i style="background:var(--sb)"></i>Sea Biscuit</span></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Shed clear-out outlook</h2>
+    <p class="desc">When the sheds are empty at each pace, counting from the day after the latest report. Change the tonnage to try another figure.</p>
+    <div class="row">MT in the sheds: <input type="number" id="stock" value="70000" step="1000" min="0"></div>
+    <div class="tw" id="outlook" style="margin-top:12px"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Shift notes, last 10 days</h2>
+      <p class="desc">From the daily report notes. Downtime and delays show up here.</p>
+      <div class="notes" id="notes"></div>
+    </section>
+    <section class="card">
+      <h2 id="shtitle">Bales in the sheds</h2>
+      <p class="desc" id="shdesc"></p>
+      <div id="sheds"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Top lots pressed, last 30 days</h2>
+    <p class="desc">MT by product ID, both plants.</p>
+    <div id="lots"></div>
+  </section>
+</div>
+
+<script>
+const BLOB = __BLOB__;
+const KEY = 'kf-dash-pw';
+const $ = (id) => document.getElementById(id);
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }, clear() { try { localStorage.removeItem(KEY); } catch (e) {} } };
+
+async function decrypt(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(BLOB.salt), iterations: BLOB.iter, hash: 'SHA-256'},
+    base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(BLOB.iv)}, key, b64(BLOB.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function tryUnlock(pw, remember) {
+  $('go').disabled = true; $('go').textContent = 'Unlocking…'; $('err').textContent = '';
+  try {
+    const data = await decrypt(pw);
+    if (remember) store.set(pw);
+    $('lock').hidden = true; $('app').hidden = false;
+    render(data);
+  } catch (e) {
+    store.clear();
+    $('err').textContent = window.crypto && crypto.subtle ? 'Wrong password. Try again.' : 'This browser cannot unlock the dashboard. Open it over https in Chrome, Safari or Edge.';
+  }
+  $('go').disabled = false; $('go').textContent = 'Unlock';
+}
+$('unlock').addEventListener('submit', (e) => { e.preventDefault(); tryUnlock($('pw').value, $('remember').checked); });
+$('lockbtn').addEventListener('click', () => { store.clear(); location.reload(); });
+const saved = store.get(); if (saved) tryUnlock(saved, true);
+
+// ---------- helpers ----------
+const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', {maximumFractionDigits: d, minimumFractionDigits: d});
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const D = (s) => new Date(s + 'T00:00:00Z');
+const iso = (d) => d.toISOString().slice(0, 10);
+const addDays = (s, n) => iso(new Date(D(s).getTime() + n * 864e5));
+const nice = (s, o = {month: 'short', day: 'numeric', year: 'numeric'}) => D(s).toLocaleDateString('en-US', {...o, timeZone: 'UTC'});
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const TARGET = 6000, PER_DAY = TARGET / 30.4;
+const PLANT = {1: 'Sea Biscuit', 2: 'Steffany'};
+// Axis: a round step (1, 2, 2.5 or 5 x 10^k) and a max that is a whole number of steps.
+const axis = (v) => { const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); return {max: Math.ceil(v / step) * step, step}; };
+
+function render(data) {
+  const S = data.shifts.map((r) => ({date: r[0], plant: r[1], shift: r[2], mt: r[3], crew: r[4], products: r[9], note: r[10]}));
+  const through = data.through;
+  $('sub').textContent = `Data through ${nice(through)} · from 2026 Plant Reports · built ${nice(data.built)}`;
+  const inRange = (a, b) => S.filter((r) => r.date >= a && r.date <= b);
+  const sum = (rs) => rs.reduce((s, r) => s + r.mt, 0);
+  const d30 = addDays(through, -29), d7 = addDays(through, -6), d90 = addDays(through, -89);
+  const last30 = inRange(d30, through), last7 = inRange(d7, through), last90 = inRange(d90, through);
+  const pace30 = sum(last30) / 30, pace7 = sum(last7) / 7, pace90 = sum(last90) / 90;
+
+  // ---------- KPIs ----------
+  const curMonth = through.slice(0, 7);
+  const [cy, cm] = curMonth.split('-').map(Number);
+  const dim = new Date(Date.UTC(cy, cm, 0)).getUTCDate(), dayOf = Number(through.slice(8));
+  const mtd = sum(S.filter((r) => r.date.startsWith(curMonth)));
+  const proj = mtd / dayOf * dim;
+  const ran30 = last30.filter((r) => r.mt > 0).length;
+  const cls = (v, good, warn) => v >= good ? 'good' : v >= warn ? 'warn' : 'bad';
+  $('kpis').innerHTML = [
+    {c: cls(proj, TARGET, TARGET * .85), lab: `${MON[cm - 1]} so far`, val: `${fmt(mtd)} <small>MT</small>`, foot: `${dayOf} days in · on pace for ${fmt(proj)} MT (${fmt(proj / TARGET * 100)}% of target)`},
+    {c: cls(pace7, PER_DAY, PER_DAY * .85), lab: 'Last 7 days', val: `${fmt(pace7)} <small>MT/day</small>`, foot: `Target pace is ${fmt(PER_DAY)} MT a day`},
+    {c: cls(pace30 * 30.4, TARGET, TARGET * .85), lab: '30-day pace', val: `${fmt(pace30 * 30.4)} <small>MT/month</small>`, foot: `${fmt(pace30 * 30.4 / TARGET * 100)}% of the 6,000 MT target`},
+    {c: cls(ran30 / last30.length, .85, .7), lab: 'Shifts that ran, 30 days', val: `${ran30} <small>of ${last30.length}</small>`, foot: `${fmt(ran30 / last30.length * 100)}% ran · ${last30.length - ran30} logged 0 MT`},
+  ].map((k) => `<div class="kpi ${k.c}"><div class="lab">${k.lab}</div><div class="val">${k.val}</div><div class="foot">${k.foot}</div></div>`).join('');
+
+  // ---------- monthly stacked bars ----------
+  {
+    const months = [...new Set(S.map((r) => r.date.slice(0, 7)))].sort();
+    const rows = months.map((m) => { const rs = S.filter((r) => r.date.startsWith(m)); return {m, p1: sum(rs.filter((r) => r.plant === 1)), p2: sum(rs.filter((r) => r.plant === 2))}; }).filter((r) => r.p1 + r.p2 > 0);
+    const W = 1000, H = 300, L = 46, T = 20, B = 26, ih = H - T - B, iw = W - L - 10;
+    const {max, step} = axis(Math.max(TARGET * 1.15, ...rows.map((r) => r.m === curMonth ? proj : r.p1 + r.p2)));
+    const y = (v) => T + ih - v / max * ih, bw = iw / rows.length;
+    let g = '';
+    for (let v = 0; v <= max + 1e-9; v += step) g += `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v / 1000, v % 1000 ? 1 : 0)}k</text>`;
+    rows.forEach((r, i) => {
+      const x = L + i * bw + bw * .16, w = bw * .68, tot = r.p1 + r.p2;
+      if (r.m === curMonth) g += `<rect x="${x}" y="${y(proj)}" width="${w}" height="${y(tot) - y(proj)}" fill="none" stroke="var(--st)" stroke-dasharray="4 3" stroke-width="1.5"><title>Projected ${fmt(proj)} MT</title></rect>`;
+      g += `<rect x="${x}" y="${y(r.p1)}" width="${w}" height="${y(0) - y(r.p1)}" fill="var(--sb)"><title>${MON[Number(r.m.slice(5)) - 1]} Sea Biscuit: ${fmt(r.p1)} MT</title></rect>`;
+      g += `<rect x="${x}" y="${y(tot)}" width="${w}" height="${y(r.p1) - y(tot)}" fill="var(--st)"><title>${MON[Number(r.m.slice(5)) - 1]} Steffany: ${fmt(r.p2)} MT</title></rect>`;
+      const lab = r.m === curMonth ? `${fmt(tot / 1000, 1)}k→${fmt(proj / 1000, 1)}k` : `${fmt(tot / 1000, 1)}k`;
+      g += `<text class="v" x="${x + w / 2}" y="${y(r.m === curMonth ? proj : tot) - 5}" text-anchor="middle">${lab}</text>`;
+      g += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${MON[Number(r.m.slice(5)) - 1]}</text>`;
+    });
+    g += `<line x1="${L}" x2="${W - 10}" y1="${y(TARGET)}" y2="${y(TARGET)}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    const missed = rows.filter((r) => r.m !== curMonth && r.p1 + r.p2 < TARGET).length;
+    $('mtitle').textContent = `MT pressed by month: ${missed} of ${rows.filter((r) => r.m !== curMonth).length} full months under target`;
+    $('monthly').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="MT pressed by month">${g}</svg>`;
+  }
+
+  // ---------- daily last 30 ----------
+  {
+    const days = Array.from({length: 30}, (_, i) => addDays(d30, i));
+    const rows = days.map((d) => { const rs = S.filter((r) => r.date === d); return {d, p1: sum(rs.filter((r) => r.plant === 1)), p2: sum(rs.filter((r) => r.plant === 2))}; });
+    const W = 1000, H = 260, L = 40, T = 16, B = 26, ih = H - T - B, iw = W - L - 10;
+    const {max, step} = axis(Math.max(PER_DAY * 1.3, ...rows.map((r) => r.p1 + r.p2)));
+    const y = (v) => T + ih - v / max * ih, bw = iw / rows.length;
+    let g = '';
+    for (let v = 0; v <= max + 1e-9; v += step) g += `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+    rows.forEach((r, i) => {
+      const x = L + i * bw + bw * .12, w = bw * .76, tot = r.p1 + r.p2;
+      const wd = D(r.d).toLocaleDateString('en-US', {weekday: 'short', timeZone: 'UTC'});
+      if (tot === 0) g += `<text x="${x + w / 2}" y="${y(0) - 4}" text-anchor="middle" style="fill:var(--red);font-weight:700">0</text>`;
+      g += `<rect x="${x}" y="${y(r.p1)}" width="${w}" height="${y(0) - y(r.p1)}" fill="var(--sb)"><title>${wd} ${nice(r.d, {month: 'short', day: 'numeric'})} · Sea Biscuit ${fmt(r.p1, 1)} MT</title></rect>`;
+      g += `<rect x="${x}" y="${y(tot)}" width="${w}" height="${y(r.p1) - y(tot)}" fill="var(--st)"><title>${wd} ${nice(r.d, {month: 'short', day: 'numeric'})} · Steffany ${fmt(r.p2, 1)} MT · total ${fmt(tot, 1)} MT</title></rect>`;
+      if (i % 3 === 0 || i === rows.length - 1) g += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${nice(r.d, {month: 'short', day: 'numeric'})}</text>`;
+    });
+    g += `<line x1="${L}" x2="${W - 10}" y1="${y(PER_DAY)}" y2="${y(PER_DAY)}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    const under = rows.filter((r) => r.p1 + r.p2 < PER_DAY).length;
+    $('dtitle').textContent = `Last 30 days: ${under} of 30 days under the target pace`;
+    $('daily').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="MT per day, last 30 days">${g}</svg>`;
+  }
+
+  // ---------- shifts table ----------
+  {
+    const keys = [[2, 'D'], [2, 'N'], [1, 'D'], [1, 'N']];
+    let h = '<table><thead><tr><th>Plant / shift</th><th class="n">Logged</th><th class="n">Ran</th><th class="n">0 MT</th><th class="n">MT</th><th class="n">MT / shift run</th></tr></thead><tbody>';
+    for (const [p, s] of keys) {
+      const rs = last30.filter((r) => r.plant === p && r.shift === s), ran = rs.filter((r) => r.mt > 0), pct = rs.length ? ran.length / rs.length : 0;
+      h += `<tr><td>${PLANT[p]} ${s === 'D' ? 'day' : 'night'}</td><td class="n">${rs.length}</td><td class="n">${ran.length} <span class="pill ${pct < .75 ? 'bad' : 'ok'}">${fmt(pct * 100)}%</span></td><td class="n">${rs.length - ran.length}</td><td class="n">${fmt(sum(rs))}</td><td class="n">${ran.length ? fmt(sum(ran) / ran.length, 1) : '–'}</td></tr>`;
+    }
+    const ran = last30.filter((r) => r.mt > 0);
+    h += `<tr><td><b>Both plants</b></td><td class="n"><b>${last30.length}</b></td><td class="n"><b>${ran.length}</b></td><td class="n"><b>${last30.length - ran.length}</b></td><td class="n"><b>${fmt(sum(last30))}</b></td><td class="n"><b>${fmt(sum(ran) / Math.max(ran.length, 1), 1)}</b></td></tr></tbody></table>`;
+    $('shifts').innerHTML = h;
+  }
+
+  // ---------- MT per running shift by month ----------
+  {
+    const months = [...new Set(S.map((r) => r.date.slice(0, 7)))].sort().filter((m) => sum(S.filter((r) => r.date.startsWith(m))) > 0);
+    const series = [1, 2].map((p) => months.map((m) => { const ran = S.filter((r) => r.plant === p && r.date.startsWith(m) && r.mt > 0); return ran.length ? sum(ran) / ran.length : null; }));
+    const W = 500, H = 240, L = 34, T = 14, B = 24, ih = H - T - B, iw = W - L - 16;
+    const {max, step} = axis(Math.max(...series.flat().filter((v) => v != null)));
+    const y = (v) => T + ih - v / max * ih, x = (i) => L + (months.length > 1 ? i / (months.length - 1) * iw : iw / 2);
+    let g = '';
+    for (let v = 0; v <= max + 1e-9; v += step) g += `<line x1="${L}" x2="${W - 16}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+    months.forEach((m, i) => { if (i % 2 === 0 || i === months.length - 1) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${MON[Number(m.slice(5)) - 1]}</text>`; });
+    [[0, 'var(--sb)', 'Sea Biscuit'], [1, 'var(--st)', 'Steffany']].forEach(([k, col, name]) => {
+      const pts = series[k].map((v, i) => v == null ? null : [x(i), y(v), v, months[i]]).filter(Boolean);
+      g += `<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${pts.map((p) => p[0] + ',' + p[1]).join(' ')}"/>`;
+      pts.forEach((p) => { g += `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${col}"><title>${name} ${MON[Number(p[3].slice(5)) - 1]}: ${fmt(p[2], 1)} MT per shift</title></circle>`; });
+      const last = pts.at(-1); if (last) g += `<text class="v" x="${last[0] - 6}" y="${last[1] - 8}" text-anchor="end">${fmt(last[2])}</text>`;
+    });
+    $('rate').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="MT per shift that ran, by month">${g}</svg>`;
+  }
+
+  // ---------- outlook ----------
+  const outlook = () => {
+    const stock = Math.max(0, Number($('stock').value) || 0), start = addDays(through, 1);
+    const paces = [['Last 7 days', pace7], ['Last 30 days', pace30], ['Last 90 days', pace90], ['Target (6,000 MT/month)', PER_DAY]];
+    let h = '<table><thead><tr><th>Pace</th><th class="n">MT / day</th><th class="n">MT / month</th><th class="n">Months</th><th>Sheds empty</th></tr></thead><tbody>';
+    for (const [name, p] of paces) {
+      const days = p > 0 ? Math.round(stock / p) : null;
+      h += `<tr><td>${name}</td><td class="n">${fmt(p)}</td><td class="n">${fmt(p * 30.4)}</td><td class="n">${days == null ? '–' : fmt(days / 30.4, 1)}</td><td><b>${days == null ? 'never' : nice(addDays(start, days))}</b></td></tr>`;
+    }
+    $('outlook').innerHTML = h + '</tbody></table>';
+  };
+  $('stock').addEventListener('input', outlook); outlook();
+
+  // ---------- notes ----------
+  {
+    const n = S.filter((r) => r.note && r.date >= addDays(through, -9)).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.plant - a.plant);
+    $('notes').innerHTML = n.length ? n.map((r) => `<div class="note p${r.plant}"><b>${nice(r.date, {weekday: 'short', month: 'short', day: 'numeric'})} · ${PLANT[r.plant]} ${r.shift === 'D' ? 'day' : 'night'}</b> <span>${fmt(r.mt, 1)} MT</span><br>${esc(r.note)}</div>`).join('') : '<p class="desc">No notes in the last 10 days.</p>';
+  }
+
+  // ---------- sheds ----------
+  {
+    const rows = data.sheds.filter((s) => s.bales + s.other > 0);
+    const tot = rows.reduce((s, r) => s + r.bales, 0);
+    $('shtitle').textContent = `Bales in the sheds: ${fmt(tot)}`;
+    $('shdesc').textContent = `From the ${data.map}. Product lots only; Shed 2 rejects shown in amber.`;
+    const W = 500, rowH = 24, L = 120, H = rows.length * rowH + 6, iw = W - L - 60;
+    const max = Math.max(...rows.map((r) => r.bales + r.other));
+    let g = '';
+    rows.forEach((r, i) => {
+      const yy = 3 + i * rowH, w1 = r.bales / max * iw, w2 = r.other / max * iw;
+      g += `<text x="${L - 8}" y="${yy + 15}" text-anchor="end" style="fill:var(--fg)">${esc(r.shed)}</text>`;
+      g += `<rect x="${L}" y="${yy + 3}" width="${w1}" height="${rowH - 8}" rx="3" fill="var(--st)"><title>${esc(r.shed)}: ${fmt(r.bales)} bales in ${r.lots} lots</title></rect>`;
+      if (r.other) g += `<rect x="${L + w1}" y="${yy + 3}" width="${w2}" height="${rowH - 8}" rx="3" fill="var(--amber)"><title>${esc(r.shed)}: ${fmt(r.other)} other / rejects</title></rect>`;
+      g += `<text class="v" x="${L + w1 + w2 + 6}" y="${yy + 15}">${fmt(r.bales + r.other)}</text>`;
+    });
+    $('sheds').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bales by shed">${g}</svg>`;
+  }
+
+  // On phones the wide charts scroll sideways: start them at the latest data.
+  requestAnimationFrame(() => document.querySelectorAll('.scroll').forEach((el) => { el.scrollLeft = el.scrollWidth; }));
+
+  // ---------- top lots ----------
+  {
+    const by = new Map();
+    for (const r of last30) {
+      if (!(r.mt > 0) || !r.products) continue;
+      const ps = r.products.split(',').map((s) => s.trim()).filter(Boolean);
+      for (const p of ps) by.set(p, (by.get(p) || 0) + r.mt / ps.length);
+    }
+    const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 12);
+    const max = top.length ? top[0][1] : 1;
+    $('lots').innerHTML = top.length ? '<table><thead><tr><th>Lot</th><th class="n">MT (approx.)</th><th></th></tr></thead><tbody>' + top.map(([p, v]) =>
+      `<tr><td><b>${esc(p)}</b></td><td class="n">${fmt(v)}</td><td style="width:55%"><div style="height:10px;border-radius:5px;background:var(--st);width:${v / max * 100}%"></div></td></tr>`).join('') +
+      '</tbody></table><p class="desc" style="margin-top:8px">When a shift pressed more than one lot, its tonnes are split evenly between them.</p>' : '<p class="desc">No product IDs recorded.</p>';
+  }
+}
+</script>
+</body>
+</html>
