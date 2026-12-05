@@ -353,7 +353,7 @@ function render(data) {
     const noCount = inc.reduce((a, s) => a + s.noCount, 0);
     if (bestMT > 0) { $('stock').value = bestMT; outlook(); }
     $('shtitle').textContent = `MT in the sheds: about ${fmt(bestMT)} MT`;
-    $('shdesc').textContent = `Uses Dean's bale counts from the ${data.map} wherever he wrote one (${fmt(cntMT)} MT at ${fmt(E.baleT * 1000)} kg a bale). The ${noCount} lot spots with no count are estimated from the space they take: 18 bales a row (3 wide × 6 high; Shed 11 holds 15, 3 × 5), adding ${fmt(gapMT)} MT. As a cross-check, estimating every spot from rows gives ${fmt(estMT)} MT.`;
+    $('shdesc').textContent = `Uses Dean's bale counts from the ${data.map} wherever he wrote one: ${fmt(cntMT)} MT, with 4x4x8 bales at ${fmt(E.baleT * 1000)} kg and 4x3x8 bales (pivots starting with M) at ${fmt((E.smallT || E.baleT) * 1000)} kg. The ${noCount} lot spots with no count are estimated from the space they take, adding ${fmt(gapMT)} MT: a row across a bay holds 18 4x4x8 bales (3 wide × 6 high) or 24 4x3x8s (3 × 8); Shed 11 holds 15 or 20. As a cross-check, estimating every spot from rows gives ${fmt(estMT)} MT.`;
     const W = 500, rowH = 26, L = 70, H = inc.length * rowH + 6, iw = W - L - 70;
     const max = Math.max(...inc.map((r) => Math.max(r.bestMT, r.estMT)));
     let g = '';
@@ -370,7 +370,7 @@ function render(data) {
     for (const s of inc) h += `<tr><td>${esc(s.shed)}</td><td class="n">${fmt(s.countedMT)}</td><td class="n">${s.gapMT ? `${fmt(s.gapMT)} <span class="pill bad">${s.noCount}</span>` : '–'}</td><td class="n"><b>${fmt(s.bestMT)}</b></td><td class="n">${fmt(s.estMT)}</td></tr>`;
     h += `<tr><td><b>Total</b></td><td class="n"><b>${fmt(cntMT)}</b></td><td class="n"><b>${fmt(gapMT)}</b></td><td class="n"><b>${fmt(bestMT)}</b></td><td class="n"><b>${fmt(estMT)}</b></td></tr>`;
     for (const s of exc) h += `<tr class="ex"><td>${esc(s.shed)}</td><td colspan="4">Not counted: ${esc(s.excluded)}${s.counted + s.other ? ` (${fmt(s.counted + s.other)} bales on map)` : ''}</td></tr>`;
-    $('shedtable').innerHTML = h + '</tbody></table><p class="desc" style="margin-top:6px">MT. Counted = Dean\'s bale counts × 700 kg. Est. = spots with no count (red number = how many), from rows. Rows chk = every spot from rows.</p>';
+    $('shedtable').innerHTML = h + '</tbody></table><p class="desc" style="margin-top:6px">MT. Counted = Dean\'s bale counts × 700 kg (4x4x8) or 525 kg (4x3x8, M pivots). Est. = spots with no count (red number = how many), from rows. Rows chk = every spot from rows.</p>';
     $('shexcl').innerHTML = `<b>Not in the total:</b> ${exc.map((s) => esc(s.shed)).join(', ')}. Shed 2 is rejects waiting for pickup; the hoop sheds are left out. Reject and fines entries in other sheds are also left out.`;
     const miss = E.checks.filter((c) => c.counted == null), off = E.checks.filter((c) => c.counted != null);
     $('chksum').textContent = `Counts to check: ${miss.length} spots with no count, ${off.length} counts more than 25% off the space they take`;

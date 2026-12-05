@@ -7,7 +7,7 @@
 
 Header and index banner show only the map name. Do not add shed count dates.
 
-**Production Dashboard** (`dashboard/index.html`): `build_dashboard.js` reads the text of `2026 Plant Reports.xlsm` (one row per plant shift, via `loaders.js`) and the Finder's data.json (bales per shed), encrypts it with the dashboard password and drops it into `dashboard_template.html`.
+**Production Dashboard** (`dashboard/index.html`). Shed MT: Dean's counts first (4x4x8 = 700 kg, 4x3x8 M-pivots = 525 kg), row estimate where no count (18 or 24 bales a row; Shed 11: 15 or 20).: `build_dashboard.js` reads the text of `2026 Plant Reports.xlsm` (one row per plant shift, via `loaders.js`) and the Finder's data.json (bales per shed), encrypts it with the dashboard password and drops it into `dashboard_template.html`.
 
     node build_dashboard.js plantreports.txt data.json '<password>'   # or --none for no lock
 

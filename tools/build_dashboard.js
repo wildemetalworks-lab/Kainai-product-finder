@@ -26,30 +26,36 @@ const finder = JSON.parse(fs.readFileSync(finderJson, 'utf8'));
 // sheds are left out of the total. Where Dean wrote a bale count, his count is used (x 700 kg);
 // the row estimate only fills spots with no count. Only product lots count; rejects/fines entries are skipped.
 const BALE_T = 0.7, LANES = 3;
+// Pivots starting with M are 4x3x8 bales (the rest are 4x4x8). A 4x3x8 is 3/4 the size, so about
+// 525 kg, and a row holds 4/3 as many (3 wide x 8 high = 24; Shed 11: 20). Tonnes per row stay the same.
+const SMALL = (lot) => /^M[A-Z0-9]*-\d\d-\d/.test(lot);
+const SMALL_T = 0.525;
 const PER_ROW = (shed) => shed === 'Shed 11' ? 15 : 18;
 const EXCLUDED = (shed) => shed === 'Shed 2' ? 'rejects waiting for pickup' : /^Hoop/i.test(shed) ? 'hoop shed' : '';
 const shedMap = new Map();
 const checks = [];
 for (const r of finder.rows) {
   const name = r.shed.replace('Hoop shed ', 'Hoop ');
-  if (!shedMap.has(name)) shedMap.set(name, {shed: name, excluded: EXCLUDED(r.shed), perRow: PER_ROW(r.shed), rows: 0, estBales: 0, counted: 0, gapBales: 0, lots: new Set(), placements: 0, noCount: 0, other: 0});
+  if (!shedMap.has(name)) shedMap.set(name, {shed: name, excluded: EXCLUDED(r.shed), perRow: PER_ROW(r.shed), rows: 0, estBales: 0, counted: 0, gapBales: 0, estT: 0, countedT: 0, gapT: 0, small: 0, lots: new Set(), placements: 0, noCount: 0, other: 0});
   const s = shedMap.get(name);
   if (r.kind !== 'lot') { s.other += r.bales || 0; continue; }
   const lanes = (r.rows && r.rows.length) || 1, pos = r.pto - r.pfrom + 1;
-  const rowsEq = pos * lanes / LANES, est = rowsEq * s.perRow;
-  s.rows += rowsEq; s.estBales += est; s.counted += r.bales || 0; s.lots.add(r.lot); s.placements++;
-  if (!r.bales) { s.noCount++; s.gapBales += est; }
+  const small = SMALL(r.lot), bt = small ? SMALL_T : BALE_T;
+  const rowsEq = pos * lanes / LANES, est = rowsEq * s.perRow * (small ? 4 / 3 : 1);
+  s.rows += rowsEq; s.estBales += est; s.estT += est * bt; s.counted += r.bales || 0; s.countedT += (r.bales || 0) * bt;
+  s.lots.add(r.lot); s.placements++; if (small) s.small++;
+  if (!r.bales) { s.noCount++; s.gapBales += est; s.gapT += est * bt; }
   if (!s.excluded) {
     if (!r.bales) checks.push({shed: name, bay: r.bay, lot: r.lot, counted: null, est: Math.round(est)});
     else if (r.bales > est * 1.25 || r.bales < est * 0.75) checks.push({shed: name, bay: r.bay, lot: r.lot, counted: r.bales, est: Math.round(est)});
   }
 }
 const sheds = [...shedMap.values()].map((s) => ({shed: s.shed, excluded: s.excluded, perRow: s.perRow, rows: Math.round(s.rows * 10) / 10,
-  estBales: Math.round(s.estBales), estMT: Math.round(s.estBales * BALE_T), counted: s.counted, countedMT: Math.round(s.counted * BALE_T),
+  estBales: Math.round(s.estBales), estMT: Math.round(s.estT), counted: s.counted, countedMT: Math.round(s.countedT), small: s.small,
   // Best figure: Dean's count where he wrote one, the row estimate where he didn't.
-  gapMT: Math.round(s.gapBales * BALE_T), bestMT: Math.round((s.counted + s.gapBales) * BALE_T),
+  gapMT: Math.round(s.gapT), bestMT: Math.round(s.countedT + s.gapT),
   lots: s.lots.size, placements: s.placements, noCount: s.noCount, other: s.other}));
-const shedEst = {baleT: BALE_T, lanes: LANES, checks: checks.sort((a, b) => Math.abs((b.counted || 0) - b.est) - Math.abs((a.counted || 0) - a.est))};
+const shedEst = {baleT: BALE_T, smallT: SMALL_T, lanes: LANES, checks: checks.sort((a, b) => Math.abs((b.counted || 0) - b.est) - Math.abs((a.counted || 0) - a.est))};
 
 const payload = JSON.stringify({built: new Date().toISOString().slice(0, 10), through, map: finder.map, shifts, sheds, shedEst});
 // Password "--none" = no lock: the data goes into the page as plain JSON and anyone with the link can read it.
