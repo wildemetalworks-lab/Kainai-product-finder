@@ -1,6 +1,9 @@
 """Builds maintenance/index.html from the KPI Dashboard workbook.
 
-Usage: python3 tools/build_maintenance.py "<KPI Dashboard>.xlsx" [through YYYY-MM-DD]
+Usage: python3 tools/build_maintenance.py "<KPI Dashboard>.xlsx" <through YYYY-MM-DD> <password | --none>
+
+With a password the data is encrypted in the page (AES-256-GCM, key from PBKDF2-SHA256),
+the same way as the production dashboard.
 
 Reads the "New Plant Data" and "Old Plant Data" downtime logs and the monthly
 "... Report ..." sheets, and drops them into maintenance_template.html.
@@ -14,7 +17,12 @@ import os
 import re
 import sys
 
+import base64
+
 import openpyxl
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 MON = {m: i for i, m in enumerate(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], 1)}
 here = os.path.dirname(os.path.abspath(__file__))
@@ -69,6 +77,7 @@ def report(ws):
 def main():
     src = sys.argv[1]
     through = sys.argv[2] if len(sys.argv) > 2 else dt.date.today().isoformat()
+    password = sys.argv[3] if len(sys.argv) > 3 else '--none'
     wb = openpyxl.load_workbook(src, data_only=True)
     data = {
         'built': dt.date.today().isoformat(), 'through': through, 'source': os.path.basename(src),
@@ -81,9 +90,17 @@ def main():
     tpl = open(os.path.join(here, 'maintenance_template.html')).read()
     out = os.path.join(here, '..', 'maintenance', 'index.html')
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    blob = json.dumps(data).replace('<', '\\u003c')
-    open(out, 'w').write(tpl.replace('__DATA__', blob))
-    print(f"wrote {out}: new {len(data['plants']['new']['events'])} events, old {len(data['plants']['old']['events'])} events, "
+    payload = json.dumps(data)
+    if password == '--none':
+        blob = {'v': 0, 'data': data}
+    else:
+        salt, iv, it = os.urandom(16), os.urandom(12), 310000
+        key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=it).derive(password.encode())
+        ct = AESGCM(key).encrypt(iv, payload.encode(), None)  # ciphertext + tag, as WebCrypto expects
+        b = lambda x: base64.b64encode(x).decode()
+        blob = {'v': 1, 'iter': it, 'salt': b(salt), 'iv': b(iv), 'ct': b(ct)}
+    open(out, 'w').write(tpl.replace('__BLOB__', json.dumps(blob).replace('<', '\\u003c')))
+    print(f"{'NO PASSWORD' if password == '--none' else 'locked'}: wrote {out}: new {len(data['plants']['new']['events'])} events, old {len(data['plants']['old']['events'])} events, "
           f"{len(data['reports'])} reports, {data['start']} to {through}")
 
 

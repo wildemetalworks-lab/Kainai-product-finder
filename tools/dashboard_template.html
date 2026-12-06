@@ -84,7 +84,7 @@
   tr.ex td { color: var(--muted); }
   [hidden] { display: none !important; }
 </style>
-<script data-kf-fresh>(function(){var B='20261206003604';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261206153610';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -93,7 +93,7 @@
     <form id="unlock">
       <h2>Production Dashboard</h2>
       <p>Enter the dashboard password.</p>
-      <input type="password" id="pw" autocomplete="current-password" placeholder="Password" required>
+      <input type="password" id="pw" inputmode="numeric" autocomplete="current-password" placeholder="Password" required>
       <label class="rem"><input type="checkbox" id="remember" checked> Remember on this device</label>
       <div class="err" id="err"></div>
       <button type="submit" id="go">Unlock</button>

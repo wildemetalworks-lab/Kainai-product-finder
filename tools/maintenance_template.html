@@ -94,14 +94,29 @@
   details.rp summary { cursor: pointer; padding: 12px 0; font-weight: 800; font-size: 15px; }
   td.wr { white-space: normal; min-width: 180px; }
 </style>
-<script data-kf-fresh>(function(){var B='20261206003604';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261206153610';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
-<div class="wrap" id="app">
+<div class="lock" id="lock">
+  <div class="lockbox">
+    <div class="top"><img src="../assets/logo.png" alt="Kainai Forage"></div>
+    <form id="unlock">
+      <h2>Maintenance</h2>
+      <p>Enter the maintenance password.</p>
+      <input type="password" id="pw" inputmode="numeric" autocomplete="current-password" placeholder="Password" required>
+      <label class="rem"><input type="checkbox" id="remember" checked> Remember on this device</label>
+      <div class="err" id="err"></div>
+      <button type="submit" id="go">Unlock</button>
+    </form>
+    <div class="back"><a href="../">← Back to Kainai hub</a></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
   <header class="hero">
     <div class="brand">
       <img src="../assets/logo.png" alt="Kainai Forage">
-      <nav class="nav"><a href="../">Hub</a><a href="../dashboard/">Production</a><a href="../events/?plant=new">Event report</a></nav>
+      <nav class="nav"><a href="../">Hub</a><a href="../dashboard/">Production</a><a href="../events/?plant=new">Event report</a><button id="lockbtn" type="button">Lock</button></nav>
     </div>
     <h1>Maintenance</h1>
     <p class="sub" id="sub"></p>
@@ -147,8 +162,42 @@
 </div>
 
 <script>
-const D0 = __DATA__;
+const BLOB = __BLOB__;
+let D0, months = [], plant = location.hash === '#old' ? 'old' : 'new';
 const $ = (id) => document.getElementById(id);
+const KEY = 'kf-maint-pw';
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }, clear() { try { localStorage.removeItem(KEY); } catch (e) {} } };
+
+async function decrypt(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(BLOB.salt), iterations: BLOB.iter, hash: 'SHA-256'},
+    base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(BLOB.iv)}, key, b64(BLOB.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function tryUnlock(pw, remember) {
+  $('go').disabled = true; $('go').textContent = 'Unlocking…'; $('err').textContent = '';
+  try {
+    const data = await decrypt(pw);
+    if (remember) store.set(pw);
+    $('lock').hidden = true; $('app').hidden = false;
+    start(data);
+  } catch (e) {
+    store.clear();
+    $('err').textContent = window.crypto && crypto.subtle ? 'Wrong password. Try again.' : 'This browser cannot unlock this page. Open it over https in Chrome, Safari or Edge.';
+  }
+  $('go').disabled = false; $('go').textContent = 'Unlock';
+}
+$('unlock').addEventListener('submit', (e) => { e.preventDefault(); tryUnlock($('pw').value, $('remember').checked); });
+$('lockbtn').addEventListener('click', () => { store.clear(); location.reload(); });
+// Run after the whole script has loaded, so the helpers below exist.
+document.addEventListener('DOMContentLoaded', () => {
+  if (BLOB.v === 0) { $('lock').hidden = true; $('app').hidden = false; $('lockbtn').hidden = true; start(BLOB.data); }
+  else { const saved = store.get(); if (saved) tryUnlock(saved, true); }
+});
+
 const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', {maximumFractionDigits: d, minimumFractionDigits: d});
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const D = (s) => new Date(s + 'T00:00:00Z');
@@ -159,13 +208,16 @@ const dim = (ym) => { const [y, m] = ym.split('-').map(Number); return new Date(
 const daysBetween = (a, b) => Math.round((D(b) - D(a)) / 864e5) + 1;
 const axis = (v) => { v = Math.max(v, 1); const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); return {max: Math.ceil(v / step) * step, step}; };
 const pct = (x) => `${fmt(x * 100, 2)}%`;
-$('sub').textContent = `From ${D0.source} · events through ${nice(D0.through)} · built ${nice(D0.built)}`;
-
-const months = []; { let ym = D0.start.slice(0, 7); while (ym <= D0.through.slice(0, 7)) { months.push(ym); const [y, m] = ym.split('-').map(Number); ym = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; } }
-
-let plant = location.hash === '#old' ? 'old' : 'new';
-$('tabs').innerHTML = Object.entries(D0.plants).map(([k, p]) => `<button type="button" data-k="${k}">${esc(p.long)}</button>`).join('');
-$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; plant = b.dataset.k; history.replaceState(null, '', '#' + plant); render(); });
+function start(data) {
+  D0 = data;
+  $('sub').textContent = `From ${D0.source} · events through ${nice(D0.through)} · built ${nice(D0.built)}`;
+  
+  { let ym = D0.start.slice(0, 7); while (ym <= D0.through.slice(0, 7)) { months.push(ym); const [y, m] = ym.split('-').map(Number); ym = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; } }
+  
+  $('tabs').innerHTML = Object.entries(D0.plants).map(([k, p]) => `<button type="button" data-k="${k}">${esc(p.long)}</button>`).join('');
+  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; plant = b.dataset.k; history.replaceState(null, '', '#' + plant); render(); });
+  render();
+}
 
 function render() {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.k === plant));
@@ -284,7 +336,6 @@ function renderLog() {
     `</tbody></table><p class="desc" style="margin-top:6px">${rows.length} events · ${fmt(rows.reduce((s, e) => s + e.min, 0))} min</p>` : '<p class="desc">No events match.</p>';
 }
 $('areaf').addEventListener('change', renderLog); $('monf').addEventListener('change', renderLog);
-render();
 </script>
 </body>
 </html>
