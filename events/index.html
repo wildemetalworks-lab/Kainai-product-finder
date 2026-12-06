@@ -61,7 +61,7 @@
     .card { border: 1px solid #999; } #done { display: block !important; }
   }
 </style>
-<script data-kf-fresh>(function(){var B='20261206154145';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261206154531';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="wrap">
@@ -81,8 +81,10 @@
       <div class="chips" data-name="shift" data-one data-opts="Day|Night"></div>
       <div class="q">Shift length</div>
       <div class="chips" data-name="len" data-one data-opts="8 h|10 h|12 h" data-default="8 h"></div>
-      <div class="q">Downtime started: hour (24 h)</div>
-      <div class="chips nums" data-name="hour" data-one data-opts="00|01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23"></div>
+      <div class="q">Downtime started: hour</div>
+      <div class="chips nums" data-name="hour" data-one data-opts="1|2|3|4|5|6|7|8|9|10|11|12"></div>
+      <div class="q">AM or PM</div>
+      <div class="chips nums" data-name="ampm" data-one data-opts="AM|PM" style="grid-template-columns:repeat(2,1fr)"></div>
       <div class="q">Started: minutes</div>
       <div class="chips nums" data-name="minute" data-one data-opts=":00|:15|:30|:45" style="grid-template-columns:repeat(4,1fr)"></div>
       <div class="q">Total downtime: hours</div>
@@ -211,9 +213,12 @@ const minutes = () => { const h = val('dh')[0], m = val('dm')[0]; if (h == null 
 function showTotal() { const t = minutes(); $('total').hidden = t == null; if (t != null) $('total').textContent = `Total down: ${Math.floor(t / 60)} h ${t % 60} min = ${t} minutes${val('dh')[0] === '8+' ? ' (8+ hours, add detail below)' : ''}`; }
 const today = new Date(); $('date').value = new Date(today.getTime() - today.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
+// 12-hour pick + AM/PM -> 24-hour string ("19"), or null if either is missing.
+const hour24 = () => { const h = val('hour')[0], ap = val('ampm')[0]; if (!h || !ap) return null; let n = parseInt(h, 10) % 12; if (ap === 'PM') n += 12; return String(n).padStart(2, '0'); };
+const clock = (r) => { if (r.hour == null) return '?'; const h = parseInt(r.hour, 10); return `${h % 12 || 12}${r.minute || ':00'} ${h < 12 ? 'AM' : 'PM'}`; };
 function collect() {
   const area = val('area')[0] === 'Other' ? ($('areaOther').value.trim() || 'Other') : val('area')[0];
-  return { plant: key, date: $('date').value, shift: val('shift')[0], len: val('len')[0], hour: val('hour')[0], minute: val('minute')[0], mins: minutes(),
+  return { plant: key, date: $('date').value, shift: val('shift')[0], len: val('len')[0], hour: hour24(), minute: val('minute')[0], mins: minutes(),
     area, strapper: val('strapper')[0], happened: val('happened'), type: val('type')[0], oem: val('oem')[0], details: $('details').value.trim(),
     repairs: val('repair'), fixed: val('fixed')[0], reportedBy: $('reportedBy').value.trim(), repairedBy: $('repairedBy').value.trim(), sup: $('supInit').value.trim(), at: new Date().toISOString() };
 }
@@ -223,7 +228,7 @@ const timeStr = (r) => { if (r.hour == null) return ''; const h = parseInt(r.hou
 const describe = (r) => [r.strapper ? `#${r.strapper}` : '', r.happened.join(', '), r.details, r.type && r.type !== 'Mechanical failure' ? `(${r.type})` : '', r.oem === 'Yes' ? `${P.oem.replace('?', '')}: yes` : ''].filter(Boolean).join(' ').replace(/^#(\d) /, '#$1 ');
 const repairText = (r) => [r.repairs.join(', '), r.fixed ? (r.fixed.startsWith('Yes') ? '' : r.fixed) : '', r.repairedBy ? `by ${r.repairedBy}` : ''].filter(Boolean).join('; ');
 const toRow = (r) => { const [y, m, d] = r.date.split('-').map(Number); return [y, MON[m - 1], d, timeStr(r), r.shift || '', parseInt(r.len, 10) || '', r.mins ?? '', r.area || '', r.type === 'Routine maintenance' ? 'Planned' : 'Unplanned', describe(r), repairText(r)].map((v) => String(v).replace(/[\t\n]/g, ' ')).join('\t'); };
-const toText = (r) => [`DOWNTIME EVENT – ${P.long}`, `Date: ${r.date} · ${r.shift || '?'} shift (${r.len || '?'})`, `Started: ${r.hour ?? '?'}${r.minute || ''} · Down: ${r.mins ?? '?'} min`, `Area: ${r.area}${r.strapper ? ` (strapper #${r.strapper})` : ''}`,
+const toText = (r) => [`DOWNTIME EVENT – ${P.long}`, `Date: ${r.date} · ${r.shift || '?'} shift (${r.len || '?'})`, `Started: ${clock(r)} · Down: ${r.mins ?? '?'} min`, `Area: ${r.area}${r.strapper ? ` (strapper #${r.strapper})` : ''}`,
   `What happened: ${r.happened.join(', ') || '–'}`, `Type: ${r.type || '–'} · ${P.oem} ${r.oem || '–'}`, r.details ? `Details: ${r.details}` : '', `Repair: ${r.repairs.join(', ') || '–'}`, `Fixed: ${r.fixed || '–'}`,
   `Reported by: ${r.reportedBy || '–'} · Repaired by: ${r.repairedBy || '–'} · Supervisor: ${r.sup || '–'}`].filter(Boolean).join('\n');
 
@@ -231,12 +236,12 @@ let last = null;
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
   const r = collect(), miss = [];
-  if (!r.date) miss.push('date'); if (!r.shift) miss.push('shift'); if (r.hour == null) miss.push('start hour'); if (r.mins == null) miss.push('total downtime'); if (!r.area) miss.push('area'); if (!r.type) miss.push('type');
+  if (!r.date) miss.push('date'); if (!r.shift) miss.push('shift'); if (r.hour == null) miss.push(val('hour')[0] ? 'AM or PM' : 'start hour'); if (r.mins == null) miss.push('total downtime'); if (!r.area) miss.push('area'); if (!r.type) miss.push('type');
   if (miss.length) { $('err').textContent = 'Still needed: ' + miss.join(', ') + '.'; return; }
   $('err').textContent = ''; last = r;
   const all = store.get(); all.push(r); store.set(all);
   $('sumTitle').textContent = `${P.long} · ${r.date}`;
-  const rows = [['Shift', `${r.shift} (${r.len || '?'})`], ['Started', `${r.hour}${r.minute || ':00'}`], ['Downtime', `${r.mins} minutes`], ['Area', r.area + (r.strapper ? ` · strapper #${r.strapper}` : '')], ['What happened', r.happened.join(', ') || '–'], ['Type', r.type], [P.oem, r.oem || '–'], ['Details', r.details || '–'], ['Repair', r.repairs.join(', ') || '–'], ['Fixed?', r.fixed || '–'], ['Reported by', r.reportedBy || '–'], ['Repaired by', r.repairedBy || '–'], ['Supervisor', r.sup || '–']];
+  const rows = [['Shift', `${r.shift} (${r.len || '?'})`], ['Started', clock(r)], ['Downtime', `${r.mins} minutes`], ['Area', r.area + (r.strapper ? ` · strapper #${r.strapper}` : '')], ['What happened', r.happened.join(', ') || '–'], ['Type', r.type], [P.oem, r.oem || '–'], ['Details', r.details || '–'], ['Repair', r.repairs.join(', ') || '–'], ['Fixed?', r.fixed || '–'], ['Reported by', r.reportedBy || '–'], ['Repaired by', r.repairedBy || '–'], ['Supervisor', r.sup || '–']];
   $('sum').innerHTML = '<table>' + rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') + '</table>';
   $('form').hidden = true; $('done').hidden = false; window.scrollTo(0, 0); renderSaved();
 });
