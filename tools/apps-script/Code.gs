@@ -9,12 +9,24 @@
  *      It makes the tabs and sends you a test email.
  *   4. Deploy > New deployment > type "Web app". Execute as: Me. Who has access: Anyone.
  *      Deploy, then copy the Web app URL (ends in /exec) and send it to Claude.
+ *
+ * PDF copies to Dropbox (each report is also saved as a PDF, attached to its email and
+ * filed in Dropbox under DROPBOX_FOLDER/<Daily Checks | Downtime/Steffany | Downtime/Sea Biscuit>/<YYYY-MM>/):
+ *   a. dropbox.com/developers/apps > Create app > Scoped access > Full Dropbox > name it e.g. "Kainai Reports".
+ *   b. In the app's Permissions tab tick files.content.write, press Submit.
+ *   c. In the Settings tab copy the App key and App secret.
+ *   d. Here: Project Settings (gear) > Script properties > add DROPBOX_APP_KEY and DROPBOX_APP_SECRET.
+ *   e. Run "dropboxStep1". Open the link it prints (View > Logs / Execution log), press Allow, copy the code.
+ *   f. Add a script property DROPBOX_CODE with that code, then run "dropboxStep2".
+ *      It saves a long-lasting key and puts a test PDF in Dropbox. Until then reports still save and email.
  */
 
 // ---- Settings -------------------------------------------------------------
 const EMAIL_TO = 'wildemetalworks@gmail.com';   // more than one: 'a@x.com,b@y.com'
 const EMAIL_CHECKS = 'all';                      // 'all' = every daily check, 'fails' = only checks with a failed item, 'none'
 const EMAIL_EVENTS = 'all';                      // 'all' or 'none'
+const DROPBOX_FOLDER = '/Kainai Reports';         // where the PDFs go in Dropbox
+const ATTACH_PDF = true;                          // attach the PDF to each email
 // ---------------------------------------------------------------------------
 
 const TABS = {
@@ -24,7 +36,7 @@ const TABS = {
   event: ['Year', 'Month', 'Day', 'Time of Down Event', 'Day/Night', 'Shift Length (Hours)', 'Minutes Down', 'Area', 'Planned/Unplanned',
           'Description of Failure', 'Repair', 'Type', 'OEM issue', 'Fixed?', 'Reported by', 'Repaired by', 'Supervisor', 'Submitted'],
 };
-const TAB_NAMES = { checks: 'Daily Checks', items: 'Check Items', new: 'Downtime - Steffany', old: 'Downtime - Sea Biscuit' };
+const TAB_NAMES = { checks: 'Daily Checks', items: 'Check Items', new: 'Downtime - Steffany', old: 'Downtime - Sea Biscuit', log: 'Log' };
 
 function setup() {
   tab_(TAB_NAMES.checks, TABS.checks);
@@ -65,6 +77,8 @@ function saveCheck_(d) {
   const itemsTab = tab_(TAB_NAMES.items, TABS.items);
   if (items.length) itemsTab.getRange(itemsTab.getLastRow() + 1, 1, items.length, 7)
     .setValues(items.map(function (i) { return [now, d.date, d.equipmentId, d.operator, i.name, i.status, i.notes === 'No notes' ? '' : i.notes]; }));
+  const pdf = checkPdf_(d, items, failed, result);
+  file_(pdf, 'Daily Checks/' + String(d.date).slice(0, 7));
   if (EMAIL_CHECKS === 'all' || (EMAIL_CHECKS === 'fails' && failed.length)) {
     const rows = items.map(function (i) {
       const c = i.status === 'Fail' ? '#b3412f' : i.status === 'Pass' ? '#276b5f' : '#888';
@@ -79,6 +93,7 @@ function saveCheck_(d) {
         (failed.length ? '<p style="color:#b3412f"><b>Do not operate until the failed items are fixed or signed off.</b></p>' : '') +
         '<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">' + rows + '</table>' +
         '<p style="color:#888;font-size:12px">Saved to ' + SpreadsheetApp.getActive().getUrl() + '</p>',
+      attachments: ATTACH_PDF ? [pdf] : [],
     });
   }
 }
@@ -90,14 +105,110 @@ function saveEvent_(d) {
   while (row.length < 11) row.push('');
   for (let i = 0; i < row.length; i++) if (/^\d+(\.\d+)?$/.test(String(row[i]))) row[i] = Number(row[i]);  // numbers, not text
   tab_(name, TABS.event).appendRow(row.concat([x.type || '', x.oem || '', x.fixed || '', x.reportedBy || '', x.repairedBy || '', x.sup || '', new Date()]));
+  const pdf = d.report ? eventPdf_(d.report) : null;
+  if (pdf) file_(pdf, 'Downtime/' + (d.plant === 'old' ? 'Sea Biscuit' : 'Steffany') + '/' + String(d.report.date).slice(0, 7));
   if (EMAIL_EVENTS === 'all') {
     MailApp.sendEmail({
       to: EMAIL_TO,
       subject: 'Downtime ' + (d.plant === 'old' ? 'Sea Biscuit' : 'Steffany') + ' - ' + (row[7] || '') + ' - ' + (row[6] || '?') + ' min - ' + row[1] + ' ' + row[2],
       body: (d.text || '') + '\n\nSaved to ' + SpreadsheetApp.getActive().getUrl(),
+      attachments: ATTACH_PDF && pdf ? [pdf] : [],
     });
   }
 }
+
+// ---- PDFs --------------------------------------------------------------------
+const PDF_CSS = 'body{font-family:Arial,sans-serif;font-size:11pt;color:#17241f}h1{font-size:18pt;margin:0}' +
+  '.bar{background:#276b5f;color:#fff;padding:12px 16px;border-bottom:5px solid #85c883}.bar div{font-size:10pt}' +
+  'h2{font-size:12pt;color:#276b5f;border-bottom:2px solid #276b5f;margin:16px 0 6px;padding-bottom:2px}' +
+  'table{border-collapse:collapse;width:100%}td,th{border:1px solid #cfd8d4;padding:5px 7px;text-align:left;vertical-align:top}' +
+  'th{background:#eef3f1;width:30%}.fail{color:#b3412f;font-weight:bold}.pass{color:#276b5f;font-weight:bold}' +
+  '.warn{background:#f9e3df;color:#b3412f;font-weight:bold;padding:8px 12px;margin-top:10px}.foot{color:#777;font-size:8pt;margin-top:18px}';
+
+function pdfFrom_(title, inner, filename) {
+  const html = '<html><head><meta charset="utf-8"><style>' + PDF_CSS + '</style></head><body>' +
+    '<div class="bar"><h1>' + esc_(title) + '</h1><div>Kainai Forage</div></div>' + inner +
+    '<div class="foot">Submitted ' + esc_(Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm')) + ' from the Kainai Operations Hub</div></body></html>';
+  return Utilities.newBlob(html, MimeType.HTML, 'report.html').getAs(MimeType.PDF).setName(filename);
+}
+function rows_(pairs) { return '<table>' + pairs.map(function (p) { return '<tr><th>' + esc_(p[0]) + '</th><td>' + p[1] + '</td></tr>'; }).join('') + '</table>'; }
+function safe_(s) { return String(s || '').replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim(); }
+
+function checkPdf_(d, items, failed, result) {
+  const list = '<table><tr><th style="width:55%">Item</th><th style="width:12%">Result</th><th>Notes</th></tr>' + items.map(function (i) {
+    return '<tr><td>' + esc_(i.name) + '</td><td class="' + (i.status === 'Fail' ? 'fail' : i.status === 'Pass' ? 'pass' : '') + '">' + esc_(i.status) +
+      '</td><td>' + esc_(i.notes === 'No notes' ? '' : i.notes) + '</td></tr>';
+  }).join('') + '</table>';
+  const inner = rows_([['Date', esc_(d.date)], ['Equipment', esc_(d.equipmentType)], ['Unit', esc_(d.equipmentId)], ['Operator', esc_(d.operator)],
+    ['Result', '<span class="' + (failed.length ? 'fail' : 'pass') + '">' + result + '</span>']]) +
+    (failed.length ? '<div class="warn">Do not operate until the failed items are fixed or signed off.</div>' : '') + '<h2>Checklist</h2>' + list;
+  return pdfFrom_('Daily Equipment Check', inner, safe_(d.date + ' ' + d.equipmentId + ' ' + d.operator + ' ' + result) + '.pdf');
+}
+
+function eventPdf_(r) {
+  const list = function (a) { return a && a.length ? esc_(a.join(', ')) : '–'; };
+  const h = Math.floor((r.mins || 0) / 60), m = (r.mins || 0) % 60;
+  const inner = '<h2>When</h2>' + rows_([['Date', esc_(r.date)], ['Shift', esc_((r.shift || '–') + ' (' + (r.len || '?') + ')')], ['Downtime started', esc_(r.start)],
+      ['Total downtime', esc_(h + ' h ' + m + ' min (' + (r.mins == null ? '?' : r.mins) + ' min)')]]) +
+    '<h2>Area causing the downtime</h2>' + rows_([['Area', esc_(r.area) + (r.strapper ? ' · strapper #' + esc_(r.strapper) : '')]]) +
+    '<h2>What happened</h2>' + rows_([['What happened', list(r.happened)], ['Type', esc_(r.type || '–')], [r.oemLabel || 'OEM issue?', esc_(r.oem || '–')], ['Details', esc_(r.details || '–')]]) +
+    '<h2>Repair performed</h2>' + rows_([['Repair', list(r.repairs)], ['Fixed?', esc_(r.fixed || '–')]]) +
+    '<h2>Sign-off</h2>' + rows_([['Reported by', esc_(r.reportedBy || '')], ['Repaired by', esc_(r.repairedBy || '')], ['Supervisor initials', esc_(r.sup || '')]]);
+  const name = safe_(r.date + ' ' + String(r.start || '').replace(':', '.') + ' ' + (r.plantName || '').split(' (')[0] + ' ' + r.area + ' ' + r.mins + 'min') + '.pdf';
+  return pdfFrom_('Downtime Event Report – ' + (r.plantName || ''), inner, name);
+}
+
+// ---- Dropbox ------------------------------------------------------------------
+function props_() { return PropertiesService.getScriptProperties(); }
+
+function file_(blob, sub) {
+  if (!blob || !props_().getProperty('DROPBOX_REFRESH_TOKEN')) return;
+  try { dropboxUpload_(blob, DROPBOX_FOLDER + '/' + sub + '/' + blob.getName()); }
+  catch (err) { log_('Dropbox upload failed for ' + blob.getName() + ': ' + err); }
+}
+
+function dropboxToken_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get('dbx');
+  if (hit) return hit;
+  const p = props_();
+  const res = UrlFetchApp.fetch('https://api.dropboxapi.com/oauth2/token', { method: 'post', muteHttpExceptions: true,
+    payload: { grant_type: 'refresh_token', refresh_token: p.getProperty('DROPBOX_REFRESH_TOKEN'), client_id: p.getProperty('DROPBOX_APP_KEY'), client_secret: p.getProperty('DROPBOX_APP_SECRET') } });
+  const j = JSON.parse(res.getContentText());
+  if (!j.access_token) throw new Error('Dropbox token: ' + res.getContentText());
+  cache.put('dbx', j.access_token, Math.min(3 * 3600, (j.expires_in || 3600) - 300));
+  return j.access_token;
+}
+
+function dropboxUpload_(blob, path) {
+  // Dropbox-API-Arg must be ASCII: escape anything else.
+  const arg = JSON.stringify({ path: path, mode: 'add', autorename: true, mute: true }).replace(/[\u007f-￿]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); });
+  const res = UrlFetchApp.fetch('https://content.dropboxapi.com/2/files/upload', { method: 'post', contentType: 'application/octet-stream', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + dropboxToken_(), 'Dropbox-API-Arg': arg }, payload: blob.getBytes() });
+  if (res.getResponseCode() !== 200) throw new Error(res.getResponseCode() + ' ' + res.getContentText());
+}
+
+function dropboxStep1() {
+  const key = props_().getProperty('DROPBOX_APP_KEY');
+  if (!key) throw new Error('Add the script property DROPBOX_APP_KEY first (Project Settings > Script properties).');
+  console.log('Open this link, press Allow, then copy the code into a script property called DROPBOX_CODE and run dropboxStep2:\n' +
+    'https://www.dropbox.com/oauth2/authorize?client_id=' + encodeURIComponent(key) + '&response_type=code&token_access_type=offline');
+}
+
+function dropboxStep2() {
+  const p = props_();
+  const res = UrlFetchApp.fetch('https://api.dropboxapi.com/oauth2/token', { method: 'post', muteHttpExceptions: true,
+    payload: { code: String(p.getProperty('DROPBOX_CODE') || '').trim(), grant_type: 'authorization_code', client_id: p.getProperty('DROPBOX_APP_KEY'), client_secret: p.getProperty('DROPBOX_APP_SECRET') } });
+  const j = JSON.parse(res.getContentText());
+  if (!j.refresh_token) throw new Error('Dropbox did not give a key. Run dropboxStep1 again for a fresh code (codes expire after a few minutes). ' + res.getContentText());
+  p.setProperty('DROPBOX_REFRESH_TOKEN', j.refresh_token);
+  p.deleteProperty('DROPBOX_CODE');
+  CacheService.getScriptCache().remove('dbx');
+  const test = pdfFrom_('Test', '<p>Dropbox is connected. Reports will be filed here.</p>', 'Kainai Reports connected.pdf');
+  dropboxUpload_(test, DROPBOX_FOLDER + '/Kainai Reports connected.pdf');
+  console.log('Connected. Test PDF saved to ' + DROPBOX_FOLDER + ' in Dropbox.');
+}
+
+function log_(msg) { console.error(msg); tab_(TAB_NAMES.log, ['When', 'Message']).appendRow([new Date(), msg]); }
 
 function tab_(name, header) {
   const ss = SpreadsheetApp.getActive();
