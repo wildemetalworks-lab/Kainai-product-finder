@@ -181,7 +181,7 @@ function dropboxToken_() {
 
 function dropboxUpload_(blob, path) {
   // Dropbox-API-Arg must be ASCII: escape anything else.
-  const arg = JSON.stringify({ path: path, mode: 'add', autorename: true, mute: true }).replace(/[\u007f-￿]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); });
+  const arg = JSON.stringify({ path: path, mode: 'add', autorename: true, mute: true }).replace(/[^\x20-\x7e]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); });
   const res = UrlFetchApp.fetch('https://content.dropboxapi.com/2/files/upload', { method: 'post', contentType: 'application/octet-stream', muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + dropboxToken_(), 'Dropbox-API-Arg': arg }, payload: blob.getBytes() });
   if (res.getResponseCode() !== 200) throw new Error(res.getResponseCode() + ' ' + res.getContentText());
