@@ -61,7 +61,7 @@
     .card { border: 1px solid #999; } #done { display: block !important; }
   }
 </style>
-<script data-kf-fresh>(function(){var B='20261206154531';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261206155142';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="wrap">
@@ -135,6 +135,7 @@
   <section id="done" hidden>
     <div class="card sum">
       <h2 id="sumTitle">Report</h2>
+      <p class="hint" id="sendNote" style="margin:4px 0 8px;font-weight:700"></p>
       <div id="sum"></div>
     </div>
     <div class="btns noprint" style="margin-top:12px">
@@ -180,6 +181,9 @@ const PLANTS = {
     repairs: ['Reset press', 'Reloaded straps or wrap', 'Mechanic called', 'Cleaned out / cleared jam', 'Replaced part', 'Put paddle back on track', 'Adjusted or realigned', 'Let press cool down', 'No repair needed'],
   },
 };
+// Google Apps Script web app that saves each report to the Kainai Reports sheet and emails it.
+// Empty = reports are not sent automatically (share / copy only).
+const ENDPOINT = '';
 const key = new URLSearchParams(location.search).get('plant') === 'old' ? 'old' : 'new';
 const P = PLANTS[key];
 const $ = (id) => document.getElementById(id);
@@ -239,12 +243,29 @@ $('form').addEventListener('submit', (e) => {
   if (!r.date) miss.push('date'); if (!r.shift) miss.push('shift'); if (r.hour == null) miss.push(val('hour')[0] ? 'AM or PM' : 'start hour'); if (r.mins == null) miss.push('total downtime'); if (!r.area) miss.push('area'); if (!r.type) miss.push('type');
   if (miss.length) { $('err').textContent = 'Still needed: ' + miss.join(', ') + '.'; return; }
   $('err').textContent = ''; last = r;
+  r.sent = false;
   const all = store.get(); all.push(r); store.set(all);
+  send(r);
   $('sumTitle').textContent = `${P.long} · ${r.date}`;
   const rows = [['Shift', `${r.shift} (${r.len || '?'})`], ['Started', clock(r)], ['Downtime', `${r.mins} minutes`], ['Area', r.area + (r.strapper ? ` · strapper #${r.strapper}` : '')], ['What happened', r.happened.join(', ') || '–'], ['Type', r.type], [P.oem, r.oem || '–'], ['Details', r.details || '–'], ['Repair', r.repairs.join(', ') || '–'], ['Fixed?', r.fixed || '–'], ['Reported by', r.reportedBy || '–'], ['Repaired by', r.repairedBy || '–'], ['Supervisor', r.sup || '–']];
   $('sum').innerHTML = '<table>' + rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') + '</table>';
   $('form').hidden = true; $('done').hidden = false; window.scrollTo(0, 0); renderSaved();
 });
+async function send(r) {
+  if (!ENDPOINT) { $('sendNote').textContent = ''; return; }
+  $('sendNote').textContent = 'Sending to the office…';
+  try {
+    // no-cors: the browser can't read the reply, but a network failure still throws.
+    await fetch(ENDPOINT, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify({type: 'event', plant: key, row: toRow(r).split('\t'), text: toText(r),
+        extra: {type: r.type, oem: r.oem, fixed: r.fixed, reportedBy: r.reportedBy, repairedBy: r.repairedBy, sup: r.sup}})});
+    r.sent = true; $('sendNote').textContent = '✓ Sent to the office and saved to the Kainai Reports sheet.';
+  } catch (e) {
+    $('sendNote').textContent = 'Not sent: no connection. It is saved on this phone and will be sent next time this page opens with signal.';
+  }
+  const all = store.get(), i = all.findIndex((x) => x.at === r.at); if (i >= 0) { all[i].sent = r.sent; store.set(all); } renderSaved();
+}
+async function resendUnsent() { if (!ENDPOINT) return; for (const r of store.get().filter((x) => x.sent === false)) await send(r); }
 const toast = (t) => { $('toast').textContent = t; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 1800); };
 async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied'); } catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch (_) { toast('Copy failed'); } ta.remove(); } }
 $('copyRow').onclick = () => last && copy(toRow(last));
@@ -253,11 +274,12 @@ $('print').onclick = () => window.print();
 $('again').onclick = () => { location.href = location.pathname + '?plant=' + key; };
 function renderSaved() {
   const all = store.get(); $('savedCard').hidden = !all.length;
-  $('saved').innerHTML = all.slice().reverse().map((r) => `<li><b>${esc(r.date)}</b> ${esc(r.shift || '')} · ${esc(r.area || '')} · ${esc(r.mins ?? '?')} min</li>`).join('');
+  $('saved').innerHTML = all.slice().reverse().map((r) => `<li><b>${esc(r.date)}</b> ${esc(r.shift || '')} · ${esc(r.area || '')} · ${esc(r.mins ?? '?')} min${ENDPOINT ? (r.sent ? ' · sent' : ' · <b style="color:var(--red)">not sent yet</b>') : ''}</li>`).join('');
 }
 $('copyAll').onclick = () => { const all = store.get(); if (all.length) copy(all.map(toRow).join('\n')); };
 $('clearAll').onclick = () => { if (confirm('Clear the reports saved on this phone?')) { store.set([]); renderSaved(); } };
 renderSaved();
+resendUnsent();
 </script>
 </body>
 </html>
