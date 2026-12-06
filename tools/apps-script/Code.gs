@@ -23,8 +23,8 @@
 
 // ---- Settings -------------------------------------------------------------
 const EMAIL_TO = 'wildemetalworks@gmail.com';   // more than one: 'a@x.com,b@y.com'
-const EMAIL_CHECKS = 'all';                      // 'all' = every daily check, 'fails' = only checks with a failed item, 'none'
-const EMAIL_EVENTS = 'all';                      // 'all' or 'none'
+const EMAIL_CHECKS = 'none';                      // 'all' = every daily check, 'fails' = only checks with a failed item, 'none'
+const EMAIL_EVENTS = 'none';                      // 'all' or 'none'
 const DROPBOX_FOLDER = '/Kainai Reports';         // where the PDFs go in Dropbox
 const ATTACH_PDF = true;                          // attach the PDF to each email
 // ---------------------------------------------------------------------------
