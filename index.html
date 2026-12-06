@@ -26,7 +26,7 @@
   a.tile { display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.03); transition: transform .1s ease; }
   a.tile:active { transform: scale(.99); }
   a.tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--kf-teal); }
-  a.tile.check::before { background: var(--kf-lime); } a.tile.dash::before { background: var(--amber); } a.tile.maint::before { background: var(--kf-teal-dark); } a.tile.ev::before { background: #b3412f; }
+  a.tile.check::before { background: var(--kf-lime); } a.tile.dash::before { background: var(--kf-teal-dark); } a.tile.maint::before { background: var(--amber); } a.tile.ev::before { background: #b3412f; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .pair .txt b { font-size: 17px; }
   @media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }
@@ -39,7 +39,7 @@
   .arrow { flex: none; font-size: 24px; color: var(--muted); }
   footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 8px; }
 </style>
-<script data-kf-fresh>(function(){var B='20261206153610';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261206153917';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="wrap">
