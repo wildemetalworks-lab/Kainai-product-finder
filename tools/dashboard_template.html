@@ -84,7 +84,7 @@
   tr.ex td { color: var(--muted); }
   [hidden] { display: none !important; }
 </style>
-<script data-kf-fresh>(function(){var B='20261205202503';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261206003604';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -144,7 +144,6 @@
 
   <section class="card">
     <h2 id="shtitle">MT in the sheds</h2>
-    <p class="desc" id="shdesc"></p>
     <div class="grid2" style="gap:20px">
       <div id="sheds"></div>
       <div class="tw" id="shedtable"></div>
@@ -354,7 +353,6 @@ function render(data) {
     const noCount = inc.reduce((a, s) => a + s.noCount, 0);
     if (bestMT > 0) { $('stock').value = bestMT; outlook(); }
     $('shtitle').textContent = `MT in the sheds: about ${fmt(bestMT)} MT`;
-    $('shdesc').textContent = `Uses Dean's bale counts from the ${data.map} wherever he wrote one: ${fmt(cntMT)} MT, with 4x4x8 bales at ${fmt(E.baleT * 1000)} kg and 4x3x8 bales (pivots starting with M) at ${fmt((E.smallT || E.baleT) * 1000)} kg. The ${noCount} lot spots with no count are estimated from the space they take, adding ${fmt(gapMT)} MT: a row across a bay holds 18 4x4x8 bales (3 wide × 6 high) or 24 4x3x8s (3 × 8); Shed 11 holds 15 or 20. As a cross-check, estimating every spot from rows gives ${fmt(estMT)} MT.`;
     const W = 500, rowH = 26, L = 70, H = inc.length * rowH + 6, iw = W - L - 70;
     const max = Math.max(...inc.map((r) => Math.max(r.bestMT, r.estMT)));
     let g = '';
