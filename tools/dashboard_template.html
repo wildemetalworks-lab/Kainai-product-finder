@@ -84,7 +84,7 @@
   tr.ex td { color: var(--muted); }
   [hidden] { display: none !important; }
 </style>
-<script data-kf-fresh>(function(){var B='20261209130111';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261209132624';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -224,7 +224,7 @@ const axis = (v) => { const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(
 function render(data) {
   const S = data.shifts.map((r) => ({date: r[0], plant: r[1], shift: r[2], mt: r[3], crew: r[4], products: r[9], note: r[10]}));
   const through = data.through;
-  $('sub').textContent = `Data through ${nice(through)} · from 2026 Plant Reports · built ${nice(data.built)}`;
+  $('sub').textContent = `Production through ${nice(through)} from ${data.source || '2026 Plant Reports'} · sheds from the ${data.map} · built ${nice(data.built)}`;
   const inRange = (a, b) => S.filter((r) => r.date >= a && r.date <= b);
   const sum = (rs) => rs.reduce((s, r) => s + r.mt, 0);
   const d30 = addDays(through, -29), d7 = addDays(through, -6), d90 = addDays(through, -89);

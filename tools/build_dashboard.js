@@ -1,7 +1,8 @@
-// Builds dashboard/index.html: production data from 2026 Plant Reports + shed totals from the
+// Builds dashboard/index.html: production from the Pressing Report (or the old Plant Reports text) + shed totals from the
 // Product Finder data, encrypted with a password (AES-GCM, key from PBKDF2-SHA256).
-// Usage: node tools/build_dashboard.js <plantreports.txt> <finder-data.json> <password> [out.html]
-// plantreports.txt = the text Dropbox returns for "2026 Plant Reports.xlsm".
+// Usage: node tools/build_dashboard.js <shifts.json | plantreports.txt> <finder-data.json> <password | --none> [out.html]
+// shifts.json = python3 tools/press_loader.py "<Pressing Report>.xlsx" shifts.json  (production comes from the Pressing Report).
+// Shed MT and inventory come from the Finder's data.json (the LIVE shed map) only.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -14,10 +15,14 @@ if (!reportTxt || !finderJson || !password) {
 }
 const out = outArg || path.join(__dirname, '..', 'dashboard', 'index.html');
 
-const {rows} = loadShifts({answer: fs.readFileSync(reportTxt, 'utf8')});
+// Production source: a .json from press_loader.py (the daily Pressing Report, the source from Dec 2026 on),
+// or the Dropbox text of "2026 Plant Reports.xlsm" (the old source).
+const fromPress = reportTxt.endsWith('.json');
+const rows = fromPress ? JSON.parse(fs.readFileSync(reportTxt, 'utf8')) : loadShifts({answer: fs.readFileSync(reportTxt, 'utf8')}).rows;
+const source = fromPress ? 'the Pressing Report' : '2026 Plant Reports';
 // Compact rows: [date, plant 1|2, 'D'|'N', mt, crew, hcut, fcut, bbmag, bbraw, products, note]
 const shifts = rows.map((r) => [r.date, r.plant === 'Plant 1' ? 1 : 2, r.shift[0], r.mt, r.crew,
-  r.hcut_mt, r.fcut_mt, r.bbmag_mt, r.bbraw_mt, r.products, r.note.replace(/\s{2,}/g, ' ').trim()]);
+  r.hcut_mt, r.fcut_mt, r.bbmag_mt, r.bbraw_mt, r.products, (r.note || '').replace(/\s{2,}/g, ' ').trim()]);
 const through = rows.filter((r) => r.mt > 0).map((r) => r.date).sort().at(-1);
 
 const finder = JSON.parse(fs.readFileSync(finderJson, 'utf8'));
@@ -57,7 +62,7 @@ const sheds = [...shedMap.values()].map((s) => ({shed: s.shed, excluded: s.exclu
   lots: s.lots.size, placements: s.placements, noCount: s.noCount, other: s.other}));
 const shedEst = {baleT: BALE_T, smallT: SMALL_T, lanes: LANES, checks: checks.sort((a, b) => Math.abs((b.counted || 0) - b.est) - Math.abs((a.counted || 0) - a.est))};
 
-const payload = JSON.stringify({built: new Date().toISOString().slice(0, 10), through, map: finder.map, shifts, sheds, shedEst});
+const payload = JSON.stringify({built: new Date().toISOString().slice(0, 10), through, source, map: finder.map, shifts, sheds, shedEst});
 // Password "--none" = no lock: the data goes into the page as plain JSON and anyone with the link can read it.
 let blob;
 if (password === '--none') blob = {v: 0, data: JSON.parse(payload)};
