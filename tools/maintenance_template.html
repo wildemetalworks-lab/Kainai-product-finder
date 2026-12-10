@@ -94,7 +94,7 @@
   details.rp summary { cursor: pointer; padding: 12px 0; font-weight: 800; font-size: 15px; }
   td.wr { white-space: normal; min-width: 180px; }
 </style>
-<script data-kf-fresh>(function(){var B='20261210132812';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261210153658';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -129,7 +129,7 @@
   <div class="grid2">
     <section class="card">
       <h2 id="avtitle">Availability by month</h2>
-      <p class="desc">Uptime ÷ scheduled time, 16 scheduled hours a day. Labels show downtime minutes.</p>
+      <p class="desc">Uptime ÷ scheduled time: 16 hours a scheduled day (Steffany every day, Sea Biscuit Monday to Friday). Labels show downtime minutes.</p>
       <div id="avail"></div>
     </section>
     <section class="card">
@@ -206,6 +206,9 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const DAYMIN = 16 * 60;
 const dim = (ym) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); };
 const daysBetween = (a, b) => Math.round((D(b) - D(a)) / 864e5) + 1;
+// Scheduled days: Steffany (new) runs 2 shifts 7 days a week, Sea Biscuit (old) 2 shifts Monday to Friday.
+const schedDays = (a, b) => { if (plant !== 'old') return daysBetween(a, b); let n = 0; for (let t = D(a).getTime(), e = D(b).getTime(); t <= e; t += 864e5) { const w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6) n++; } return n; };
+const monthSched = (m) => schedDays(m + '-01', m + '-' + String(dim(m)).padStart(2, '0')) * DAYMIN;
 const axis = (v) => { v = Math.max(v, 1); const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); return {max: Math.ceil(v / step) * step, step}; };
 const pct = (x) => `${fmt(x * 100, 2)}%`;
 function start(data) {
@@ -226,13 +229,13 @@ function render() {
   const down = E.reduce((a, e) => a + e.min, 0);
   const unplanned = E.filter((e) => /unplanned/i.test(e.kind)).length;
   // Workbook basis: availability on full months, MTBF on scheduled time through the "through" date.
-  const fullSched = months.reduce((a, m) => a + dim(m) * DAYMIN, 0);
+  const fullSched = months.reduce((a, m) => a + monthSched(m), 0);
   const avail = 1 - down / fullSched;
-  const sched = daysBetween(D0.start, D0.through) * DAYMIN;
+  const sched = schedDays(D0.start, D0.through) * DAYMIN;
   const mtbf = unplanned ? (sched - down) / 60 / unplanned : null;
   const mttr = E.length ? down / E.length : null;
   const cur = D0.through.slice(0, 7), curE = E.filter((e) => e.date.startsWith(cur));
-  const curDown = curE.reduce((a, e) => a + e.min, 0), curSched = Number(D0.through.slice(8)) * DAYMIN;
+  const curDown = curE.reduce((a, e) => a + e.min, 0), curSched = schedDays(cur + '-01', D0.through) * DAYMIN;
   const cls = (v, good, warn, lower) => lower ? (v <= good ? 'good' : v <= warn ? 'warn' : 'bad') : (v >= good ? 'good' : v >= warn ? 'warn' : 'bad');
   $('kpis').innerHTML = [
     {c: cls(avail, .98, .95), lab: `Availability since ${nice(D0.start, {month: 'short', year: 'numeric'})}`, val: pct(avail), foot: `${fmt(down)} min down of ${fmt(fullSched)} scheduled (full months)`},
@@ -243,7 +246,7 @@ function render() {
 
   // availability by month
   {
-    const rows = months.map((m) => { const d = E.filter((e) => e.date.startsWith(m)).reduce((a, e) => a + e.min, 0); const s = m === cur ? curSched : dim(m) * DAYMIN; return {m, d, a: 1 - d / s, n: E.filter((e) => e.date.startsWith(m)).length}; });
+    const rows = months.map((m) => { const d = E.filter((e) => e.date.startsWith(m)).reduce((a, e) => a + e.min, 0); const s = m === cur ? curSched : monthSched(m); return {m, d, a: 1 - d / s, n: E.filter((e) => e.date.startsWith(m)).length}; });
     const W = 500, H = 240, L = 44, T = 20, B = 26, ih = H - T - B, iw = W - L - 10;
     const lo = Math.max(0, Math.floor(Math.min(...rows.map((r) => r.a), .9) * 50) / 50); // floor to 2%
     const y = (v) => T + ih - (v - lo) / (1 - lo) * ih, bw = iw / rows.length;
@@ -332,7 +335,7 @@ function renderLog() {
   const P = D0.plants[plant], a = $('areaf').value, m = $('monf').value;
   const rows = P.events.filter((e) => e.date <= D0.through && (!a || e.area === a) && (!m || e.date.startsWith(m))).sort((x, y) => x.date < y.date ? 1 : -1);
   $('log').innerHTML = rows.length ? '<table><thead><tr><th>Date</th><th>Time</th><th>Shift</th><th class="n">Min</th><th>Area</th><th>Type</th><th>What failed</th><th>Repair</th></tr></thead><tbody>' +
-    rows.map((e) => `<tr><td>${nice(e.date, {month: 'short', day: 'numeric'})}</td><td>${esc(e.time)}</td><td>${esc(e.shift)}</td><td class="n"><b>${fmt(e.min)}</b></td><td>${esc(e.area)}</td><td><span class="pill ${/unplanned/i.test(e.kind) ? 'bad' : 'ok'}">${esc(e.kind || '–')}</span></td><td class="wr">${esc(e.desc)}</td><td class="wr">${esc(e.repair) || '<span class="desc">not recorded</span>'}</td></tr>`).join('') +
+    rows.map((e) => `<tr><td>${nice(e.date, {month: 'short', day: 'numeric'})}</td><td>${esc(e.time)}</td><td>${esc(e.shift)}</td><td class="n"><b>${fmt(e.min)}</b></td><td>${esc(e.area)}</td><td><span class="pill ${/unplanned/i.test(e.kind) ? 'bad' : 'ok'}">${esc(e.kind || '–')}</span>${e.src === 'pr' ? '<br><span class="desc">Pressing Report</span>' : ''}</td><td class="wr">${esc(e.desc)}</td><td class="wr">${esc(e.repair) || '<span class="desc">not recorded</span>'}</td></tr>`).join('') +
     `</tbody></table><p class="desc" style="margin-top:6px">${rows.length} events · ${fmt(rows.reduce((s, e) => s + e.min, 0))} min</p>` : '<p class="desc">No events match.</p>';
 }
 $('areaf').addEventListener('change', renderLog); $('monf').addEventListener('change', renderLog);

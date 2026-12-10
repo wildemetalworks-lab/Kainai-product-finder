@@ -1,15 +1,25 @@
-"""Builds maintenance/index.html from the KPI Dashboard workbook.
+"""Builds maintenance/index.html from the Pressing Report downtime tabs and the KPI Dashboard workbook.
 
-Usage: python3 tools/build_maintenance.py "<KPI Dashboard>.xlsx" <through YYYY-MM-DD> <password | --none>
+Usage:
+  python3 tools/build_maintenance.py --press "<Pressing Report>.xlsx" [--kpi "<KPI Dashboard>.xlsx"]
+         [--kpi-through YYYY-MM-DD] [--through YYYY-MM-DD] (--password PW | --none)
+
+Sources, in order of authority:
+  1. KPI Dashboard (the maintenance report): its "New Plant Data" / "Old Plant Data" logs are
+     used for every date up to the end of the report (the last event date in the workbook,
+     or --kpi-through). Its monthly "... Report ..." sheets are shown as written.
+  2. Pressing Report: the "Downtime Report Steffeny" / "Downtime Report Sea Biscuit" tabs fill
+     in every date after that. Only equipment stops are taken (Main Cause "Mechanical Failures"
+     or "Mechanical Issues Crew could Mitagate", more than 0 minutes), which is what the
+     maintenance report tracks. Product, staffing, weather and crew-handling stops are left out.
+When a newer maintenance report comes in, rebuild with it and it supersedes the Pressing
+Report rows for the dates it covers.
+
+Scheduled time (worked out in the page): 16 hours a scheduled day. Steffany runs two shifts
+7 days a week; Sea Biscuit runs two shifts Monday to Friday.
 
 With a password the data is encrypted in the page (AES-256-GCM, key from PBKDF2-SHA256),
 the same way as the production dashboard.
-
-Reads the "New Plant Data" and "Old Plant Data" downtime logs and the monthly
-"... Report ..." sheets, and drops them into maintenance_template.html.
-The KPIs are worked out in the page the same way the workbook does:
-16 scheduled hours a calendar day, availability on full months, MTBF on
-scheduled time through the "through" date, MTTR = downtime / events.
 """
 import datetime as dt
 import json
@@ -74,34 +84,90 @@ def report(ws):
     return {'sheet': ws.title, 'plant': plant, 'title': rows[0][0] if rows else ws.title, 'rows': rows[1:]}
 
 
+MECH = ('mechanical failures', 'mechanical issues crew could mitagate', 'mechanical issues crew could mitigate')
+
+
+LAST_ROW_DATE = []
+
+
+def press_events(ws):
+    out = []
+    for r in ws.iter_rows(values_only=True):
+        r = (list(r) + [None] * 16)[:16]
+        d, sh, t, _dt, rep_by, _mi, area, cause, issue, repair, down = r[:11]
+        who = r[14]
+        if isinstance(d, dt.datetime):
+            LAST_ROW_DATE.append(d.date().isoformat())
+        if not isinstance(d, dt.datetime) or not isinstance(down, (dt.time, dt.datetime)):
+            continue
+        mins = down.hour * 60 + down.minute
+        if mins <= 0 or str(cause or '').strip().lower() not in MECH:
+            continue
+        rp = str(repair or '').strip()
+        if who and str(who).strip():
+            rp = (rp + ' ' if rp else '') + f'({str(who).strip()})'
+        out.append({'date': d.date().isoformat(), 'time': str(t or '').strip().lower(), 'shift': str(sh or '').strip(),
+                    'len': None, 'min': mins, 'area': str(area or '').strip(), 'kind': 'Unplanned',
+                    'desc': str(issue or '').strip(), 'repair': rp, 'src': 'pr'})
+    return out
+
+
 def main():
-    src = sys.argv[1]
-    through = sys.argv[2] if len(sys.argv) > 2 else dt.date.today().isoformat()
-    password = sys.argv[3] if len(sys.argv) > 3 else '--none'
-    wb = openpyxl.load_workbook(src, data_only=True)
-    data = {
-        'built': dt.date.today().isoformat(), 'through': through, 'source': os.path.basename(src),
-        'plants': {'new': {'name': 'Steffany', 'long': 'Steffany (New Plant)', 'events': events(wb['New Plant Data'])},
-                   'old': {'name': 'Sea Biscuit', 'long': 'Sea Biscuit (Old Plant)', 'events': events(wb['Old Plant Data'])}},
-        'reports': [report(wb[n]) for n in wb.sheetnames if re.search(r'Report', n)],
-    }
-    first = min(e['date'] for p in data['plants'].values() for e in p['events'])
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--press', required=True)
+    ap.add_argument('--kpi')
+    ap.add_argument('--kpi-through')
+    ap.add_argument('--through')
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument('--password')
+    g.add_argument('--none', action='store_true')
+    o = ap.parse_args()
+    pw = openpyxl.load_workbook(o.press, read_only=True, data_only=True)
+    press = {'new': press_events(pw['Downtime Report Steffeny']), 'old': press_events(pw['Downtime Report Sea Biscuit'])}
+    kpi = {'new': [], 'old': []}
+    reports, kpi_from, kpi_through = [], None, None
+    if o.kpi:
+        wb = openpyxl.load_workbook(o.kpi, data_only=True)
+        kpi = {'new': events(wb['New Plant Data']), 'old': events(wb['Old Plant Data'])}
+        for k in kpi.values():
+            for e in k:
+                e['src'] = 'kpi'
+        reports = [report(wb[n]) for n in wb.sheetnames if re.search(r'Report', n)]
+        kpi_through = o.kpi_through or max(e['date'] for k in kpi.values() for e in k)
+        kpi_from = min(e['date'] for k in kpi.values() for e in k)[:8] + '01'
+    through = o.through or max(LAST_ROW_DATE)
+    plants = {}
+    for k, name, long in (('new', 'Steffany', 'Steffany (New Plant)'), ('old', 'Sea Biscuit', 'Sea Biscuit (Old Plant)')):
+        # The maintenance report wins for the months it covers; the Pressing Report fills in before and after.
+        covered = lambda d: kpi_through is not None and kpi_from <= d <= kpi_through
+        ev = [e for e in kpi[k] if covered(e['date'])] + [e for e in press[k] if not covered(e['date'])]
+        ev.sort(key=lambda e: e['date'])
+        plants[k] = {'name': name, 'long': long, 'events': ev}
+    src = 'Pressing Report downtime tabs'
+    if kpi_through:
+        f, t = dt.date.fromisoformat(kpi_from), dt.date.fromisoformat(kpi_through)
+        src = f'maintenance report for {f:%b %-d} to {t:%b %-d}, Pressing Report downtime tabs for other dates'
+    data = {'built': dt.date.today().isoformat(), 'through': through, 'source': src, 'kpi_through': kpi_through,
+            'plants': plants, 'reports': reports}
+    first = min(e['date'] for p in plants.values() for e in p['events'])
     data['start'] = first[:8] + '01'
     tpl = open(os.path.join(here, 'maintenance_template.html')).read()
     out = os.path.join(here, '..', 'maintenance', 'index.html')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     payload = json.dumps(data)
-    if password == '--none':
+    if o.none:
         blob = {'v': 0, 'data': data}
     else:
         salt, iv, it = os.urandom(16), os.urandom(12), 310000
-        key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=it).derive(password.encode())
+        key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=it).derive(o.password.encode())
         ct = AESGCM(key).encrypt(iv, payload.encode(), None)  # ciphertext + tag, as WebCrypto expects
         b = lambda x: base64.b64encode(x).decode()
         blob = {'v': 1, 'iter': it, 'salt': b(salt), 'iv': b(iv), 'ct': b(ct)}
     open(out, 'w').write(tpl.replace('__BLOB__', json.dumps(blob).replace('<', '\\u003c')))
-    print(f"{'NO PASSWORD' if password == '--none' else 'locked'}: wrote {out}: new {len(data['plants']['new']['events'])} events, old {len(data['plants']['old']['events'])} events, "
-          f"{len(data['reports'])} reports, {data['start']} to {through}")
+    cnt = lambda k, s: sum(1 for e in plants[k]['events'] if e['src'] == s)
+    print(f"{'NO PASSWORD' if o.none else 'locked'}: wrote {out}; source: {src}; {data['start']} to {through}\n"
+          f"  new: {cnt('new', 'kpi')} from report + {cnt('new', 'pr')} from pressing; old: {cnt('old', 'kpi')} + {cnt('old', 'pr')}; {len(reports)} reports")
 
 
 if __name__ == '__main__':

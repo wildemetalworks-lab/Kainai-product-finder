@@ -13,9 +13,9 @@ Header and index banner show only the map name. Do not add shed count dates.
 
 **Daily Equipment Check** (`checklist/index.html`): copy of the Daily-checklist-project-2 page with the hub header. Submits to the same Google Apps Script URL.
 
-**Maintenance** (`maintenance/index.html`): `build_maintenance.py` reads the New/Old Plant Data tabs and the monthly report tabs of the KPI Dashboard workbook into `maintenance_template.html`. KPIs use the workbook's basis (16 scheduled hours a day; availability on full months; MTBF on scheduled time through the build date; MTTR = downtime / events).
+**Maintenance** (`maintenance/index.html`): `build_maintenance.py` takes downtime from the Pressing Report's "Downtime Report Steffeny" / "Downtime Report Sea Biscuit" tabs (equipment stops only: Main Cause "Mechanical Failures" or "Mechanical Issues Crew could Mitagate"). Where a maintenance report (KPI Dashboard workbook) covers a date range, its New/Old Plant Data logs replace the Pressing Report rows for those dates, and its monthly report tabs are shown. Scheduled time is 16 hours a scheduled day: Steffany every day, Sea Biscuit Monday to Friday. Availability on full months; MTBF on scheduled time through the last Pressing Report date; MTTR = downtime / events.
 
-    python3 build_maintenance.py "KPI Dashboard.xlsx" <through date> '<password>'   # or --none
+    python3 build_maintenance.py --press "<Pressing Report>.xlsx" [--kpi "KPI Dashboard.xlsx"] --password '<password>'   # or --none
 
 **Event reports** (`events/index.html`): static page, no build step. Areas and choices per plant are in the PLANTS object at the top of the script, copied from the paper Downtime Event Report forms.
 

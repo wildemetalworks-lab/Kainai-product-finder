@@ -84,7 +84,7 @@
   tr.ex td { color: var(--muted); }
   [hidden] { display: none !important; }
 </style>
-<script data-kf-fresh>(function(){var B='20261210132812';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261210153658';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -131,7 +131,7 @@
   <div class="grid2">
     <section class="card">
       <h2>Shifts, last 30 days</h2>
-      <p class="desc">A shift that logged 0 MT counts as not run (day off, crew, breakdown or no product).</p>
+      <p class="desc">Steffany is scheduled two shifts every day; Sea Biscuit two shifts Monday to Friday. A scheduled shift that logged 0 MT counts as not run (crew, breakdown or no product).</p>
       <div class="tw" id="shifts"></div>
     </section>
     <section class="card">
@@ -218,6 +218,9 @@ const nice = (s, o = {month: 'short', day: 'numeric', year: 'numeric'}) => D(s).
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const TARGET = 6000, PER_DAY = TARGET / 30.4;
 const PLANT = {1: 'Sea Biscuit', 2: 'Steffany'};
+// Steffany runs two shifts 7 days a week; Sea Biscuit runs two shifts Monday to Friday.
+// A Sea Biscuit weekend shift only counts if it actually pressed something.
+const isSched = (r) => r.plant === 2 || r.mt > 0 || ![0, 6].includes(D(r.date).getUTCDay());
 // Axis: a round step (1, 2, 2.5 or 5 x 10^k) and a max that is a whole number of steps.
 const axis = (v) => { const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); return {max: Math.ceil(v / step) * step, step}; };
 
@@ -228,7 +231,7 @@ function render(data) {
   const inRange = (a, b) => S.filter((r) => r.date >= a && r.date <= b);
   const sum = (rs) => rs.reduce((s, r) => s + r.mt, 0);
   const d30 = addDays(through, -29), d7 = addDays(through, -6), d90 = addDays(through, -89);
-  const last30 = inRange(d30, through), last7 = inRange(d7, through), last90 = inRange(d90, through);
+  const last30 = inRange(d30, through).filter(isSched), last7 = inRange(d7, through), last90 = inRange(d90, through);
   const pace30 = sum(last30) / 30, pace7 = sum(last7) / 7, pace90 = sum(last90) / 90;
 
   // ---------- KPIs ----------
@@ -243,7 +246,7 @@ function render(data) {
     {c: cls(proj, TARGET, TARGET * .85), lab: `${MON[cm - 1]} so far`, val: `${fmt(mtd)} <small>MT</small>`, foot: `${dayOf} days in · on pace for ${fmt(proj)} MT (${fmt(proj / TARGET * 100)}% of target)`},
     {c: cls(pace7, PER_DAY, PER_DAY * .85), lab: 'Last 7 days', val: `${fmt(pace7)} <small>MT/day</small>`, foot: `Target pace is ${fmt(PER_DAY)} MT a day`},
     {c: cls(pace30 * 30.4, TARGET, TARGET * .85), lab: '30-day pace', val: `${fmt(pace30 * 30.4)} <small>MT/month</small>`, foot: `${fmt(pace30 * 30.4 / TARGET * 100)}% of the 6,000 MT target`},
-    {c: cls(ran30 / last30.length, .85, .7), lab: 'Shifts that ran, 30 days', val: `${ran30} <small>of ${last30.length}</small>`, foot: `${fmt(ran30 / last30.length * 100)}% ran · ${last30.length - ran30} logged 0 MT`},
+    {c: cls(ran30 / last30.length, .85, .7), lab: 'Scheduled shifts that ran, 30 days', val: `${ran30} <small>of ${last30.length}</small>`, foot: `${fmt(ran30 / last30.length * 100)}% ran · ${last30.length - ran30} pressed 0 MT · Sea Biscuit weekends not counted`},
   ].map((k) => `<div class="kpi ${k.c}"><div class="lab">${k.lab}</div><div class="val">${k.val}</div><div class="foot">${k.foot}</div></div>`).join('');
 
   // ---------- monthly stacked bars ----------
@@ -296,7 +299,7 @@ function render(data) {
   // ---------- shifts table ----------
   {
     const keys = [[2, 'D'], [2, 'N'], [1, 'D'], [1, 'N']];
-    let h = '<table><thead><tr><th>Plant / shift</th><th class="n">Logged</th><th class="n">Ran</th><th class="n">0 MT</th><th class="n">MT</th><th class="n">MT / shift run</th></tr></thead><tbody>';
+    let h = '<table><thead><tr><th>Plant / shift</th><th class="n">Scheduled</th><th class="n">Ran</th><th class="n">0 MT</th><th class="n">MT</th><th class="n">MT / shift run</th></tr></thead><tbody>';
     for (const [p, s] of keys) {
       const rs = last30.filter((r) => r.plant === p && r.shift === s), ran = rs.filter((r) => r.mt > 0), pct = rs.length ? ran.length / rs.length : 0;
       h += `<tr><td>${PLANT[p]} ${s === 'D' ? 'day' : 'night'}</td><td class="n">${rs.length}</td><td class="n">${ran.length} <span class="pill ${pct < .75 ? 'bad' : 'ok'}">${fmt(pct * 100)}%</span></td><td class="n">${rs.length - ran.length}</td><td class="n">${fmt(sum(rs))}</td><td class="n">${ran.length ? fmt(sum(ran) / ran.length, 1) : '–'}</td></tr>`;
