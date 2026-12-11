@@ -1,5 +1,13 @@
 # Building the pages
 
+**Daily update (Finder + Dashboard in one go):**
+
+    python3 tools/update.py --map "LIVE - KFLP Updated Shed Maps.xlsx" --date YYYY-MM-DD --press "<newest Pressing Report>.xlsx" --password '<dashboard password>'
+    python3 tools/stamp.py && git commit -am "Daily update" && git push
+
+The LIVE map is at Dropbox /John Wilde/Inventory/LIVE - KFLP Updated Shed Maps.xlsx and is updated by 4 pm each day.
+Pressing Reports are in /John Wilde/7.0 KF Production CoOrdinator Share/Pressing reports/Pressing reports 2026/<Mon>/.
+
 **Product Finder** (`finder/index.html`): `parse_xlsx.py` reads the KFLP shed map workbook cell by cell (bay labels, the 1→N position ruler, each lot's merged block) and writes the lot list; that list is dropped into `template.html`.
 
     python3 parse_xlsx.py "<shed map>.xlsx" data.json "<map name>" <build date>
