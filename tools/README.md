@@ -7,6 +7,7 @@
 
 The LIVE map is at Dropbox /John Wilde/Inventory/LIVE - KFLP Updated Shed Maps.xlsx and is updated by 4 pm each day.
 Pressing Reports are in /John Wilde/7.0 KF Production CoOrdinator Share/Pressing reports/Pressing reports 2026/<Mon>/.
+The maintenance report is at Dropbox /John Wilde/Kainai Reports/Maintenance/KPI Dashboard.xlsx (rebuild maintenance with build_maintenance.py --press <same Pressing Report> --kpi <it>).
 
 **Product Finder** (`finder/index.html`): `parse_xlsx.py` reads the KFLP shed map workbook cell by cell (bay labels, the 1→N position ruler, each lot's merged block) and writes the lot list; that list is dropped into `template.html`.
 
