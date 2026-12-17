@@ -1,6 +1,7 @@
 /**
  * Kainai Forage reports: receives Daily Equipment Checks and Downtime Event Reports
  * from the Operations Hub, saves each one as a row in this Google Sheet, and emails it.
+ * Attendance Reports (supervisors only, PIN in script property ATTENDANCE_PIN) are emailed to HR_EMAIL and not stored.
  *
  * Set up once, signed in as wildemetalworks@gmail.com:
  *   1. Make a new Google Sheet (sheets.new) and name it "Kainai Reports".
@@ -25,6 +26,8 @@
 const EMAIL_TO = 'wildemetalworks@gmail.com';   // more than one: 'a@x.com,b@y.com'
 const EMAIL_CHECKS = 'none';                      // 'all' = every daily check, 'fails' = only checks with a failed item, 'none'
 const EMAIL_EVENTS = 'none';                      // 'all' or 'none'
+const HR_EMAIL = 'hr@kainaiforage.ca';            // attendance reports go here
+// The attendance form's PIN lives in Project Settings > Script properties as ATTENDANCE_PIN (never in this file).
 const DROPBOX_FOLDER = '/Kainai Reports';         // where the PDFs go in Dropbox
 const ATTACH_PDF = true;                          // attach the PDF to each email
 // ---------------------------------------------------------------------------
@@ -53,6 +56,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents);
+    if (d.type === 'attendance') return json_(sendAttendance_(d));
     if (d.type === 'event') saveEvent_(d); else saveCheck_(d);
     return json_({ ok: true });
   } catch (err) {
@@ -61,6 +65,26 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Attendance reports: checked against the PIN, then emailed to HR. Nothing is stored in the sheet.
+function sendAttendance_(d) {
+  const pin = String(props_().getProperty('ATTENDANCE_PIN') || '');
+  if (!pin) return { ok: false, error: 'The attendance PIN has not been set up yet (script property ATTENDANCE_PIN).' };
+  if (String(d.pin || '') !== pin) return { ok: false, error: 'PIN' };
+  const r = d.report || {};
+  const rows = [['Employee', r.emp], ['Date', (r.date || '') + (r.time ? ' · ' + r.time : '')], ['Plant / shift', [r.plant, r.shift].filter(String).join(' · ')],
+    ['Situation', r.situation], ['Vacation dates', r.vac || '–'], ['Reason given', r.reason || '–'],
+    ['Possible protected reason', r.protectedReason ? 'YES: HR to follow up with the employee' : 'No'], ['Supervisor decision', r.decision],
+    ['Told the employee about points', r.points], ['Reminded of attendance process', r.reminded || '–'], ['Notes', r.notes || '–'], ['Submitted by', r.sup]];
+  const html = '<p style="font-family:Arial,sans-serif;color:#17241f">Attendance report from the Kainai Operations Hub.</p>' +
+    '<table style="font-family:Arial,sans-serif;font-size:14px;border-collapse:collapse">' + rows.map(function (p) {
+      return '<tr><td style="padding:6px 12px 6px 0;color:#5e6b67;font-weight:bold;vertical-align:top">' + esc_(p[0]) + '</td><td style="padding:6px 0">' + esc_(p[1]) + '</td></tr>';
+    }).join('') + '</table>';
+  const text = rows.map(function (p) { return p[0] + ': ' + p[1]; }).join('\n');
+  MailApp.sendEmail({ to: HR_EMAIL, subject: 'Attendance: ' + (r.emp || '?') + ' · ' + (r.situation || '') + ' · ' + (r.date || '') + (r.protectedReason ? ' · HR follow-up' : ''),
+    body: text, htmlBody: html, name: 'Kainai Operations Hub' });
+  return { ok: true };
 }
 
 function doGet() { return json_({ ok: true, service: 'Kainai Reports' }); }
