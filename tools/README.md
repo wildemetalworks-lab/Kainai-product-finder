@@ -9,6 +9,7 @@ Special bays (tools/template.html, SPECIAL): Shed 6 Bay 9 = Taiwan / yellow-tag 
 
 The LIVE map is at Dropbox /John Wilde/Inventory/LIVE - KFLP Updated Shed Maps.xlsx and is updated by 4 pm each day.
 Pressing Reports are in /John Wilde/7.0 KF Production CoOrdinator Share/Pressing reports/Pressing reports 2026/<Mon>/.
+Daily: python3 tools/kpi_update.py "KPI Dashboard.xlsx" "<newest Pressing Report>.xlsx" out.xlsx  (Kainai colours + new equipment downtime from the Pressing Report; then upload out.xlsx over the Dropbox file, rev-guarded).
 The maintenance report is at Dropbox /John Wilde/Kainai Reports/Maintenance/KPI Dashboard.xlsx (rebuild maintenance with build_maintenance.py --press <same Pressing Report> --kpi <it>).
 
 **Product Finder** (`finder/index.html`): `parse_xlsx.py` reads the KFLP shed map workbook cell by cell (bay labels, the 1→N position ruler, each lot's merged block) and writes the lot list; that list is dropped into `template.html`.
