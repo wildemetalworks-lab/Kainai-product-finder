@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#276b5f">
+<meta name="robots" content="noindex, nofollow">
+<title>Kainai Forage · Attendance Report</title>
+<link rel="icon" href="../assets/logo.png">
+<style>
+  :root { --kf-teal: #276b5f; --kf-teal-dark: #1d5248; --kf-lime: #85c883; --amber: #e0a33a; --red: #b3412f;
+    --bg: #f2f6f4; --panel: #fff; --fg: #17241f; --muted: #5f6f69; --line: #dde6e2; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1614; --panel: #15221f; --fg: #eaf2ef; --muted: #93a6a0; --line: #243631; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 60px; display: flex; flex-direction: column; gap: 14px; }
+  .hero { position: relative; overflow: hidden; border-radius: 18px; padding: 18px 20px 20px; color: #fff; background: var(--kf-teal); box-shadow: 0 10px 30px rgba(29,82,72,.28); }
+  .hero::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--kf-lime); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; position: relative; z-index: 1; }
+  .top img { height: 54px; display: block; }
+  .top a { font-size: 13px; font-weight: 700; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.14); white-space: nowrap; }
+  h1 { font-size: 26px; margin: 12px 0 0; position: relative; z-index: 1; }
+  .sub { color: rgba(255,255,255,.85); font-size: 14px; margin: 4px 0 0; position: relative; z-index: 1; }
+  .switch { display: flex; gap: 8px; margin-top: 12px; position: relative; z-index: 1; flex-wrap: wrap; }
+  .switch a { font-size: 14px; font-weight: 800; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 2px solid rgba(255,255,255,.35); }
+  .switch a.on { background: #fff; color: var(--kf-teal); border-color: #fff; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .card h2 { font-size: 18px; margin: 0 0 2px; display: flex; align-items: center; gap: 10px; }
+  .card h2 .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--kf-teal); color: #fff; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .q { margin: 14px 0 6px; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .q:first-of-type { margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .chips.nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .chip { font: inherit; font-size: 16px; font-weight: 600; min-height: 46px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; text-align: left; line-height: 1.2; }
+  .nums .chip { text-align: center; padding: 8px 0; font-variant-numeric: tabular-nums; }
+  .chip.on { background: var(--kf-teal); border-color: var(--kf-teal); color: #fff; }
+  .chip.on::before { content: "✓ "; }
+  .nums .chip.on::before { content: ""; }
+  .group { font-size: 12px; font-weight: 800; color: var(--kf-teal); margin: 10px 0 6px; letter-spacing: .04em; text-transform: uppercase; }
+  input[type=date], input[type=text], textarea { font: inherit; font-size: 17px; width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--kf-teal); }
+  .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .names label { font-size: 13px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .total { font-size: 15px; font-weight: 700; margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(133,200,131,.2); display: inline-block; }
+  .btn { font: inherit; font-size: 18px; font-weight: 800; padding: 15px; border-radius: 14px; border: 0; background: var(--kf-teal); color: #fff; cursor: pointer; width: 100%; }
+  .btn.alt { background: var(--panel); color: var(--kf-teal); border: 2px solid var(--kf-teal); }
+  .btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .err { color: var(--red); font-weight: 700; font-size: 15px; min-height: 1.2em; }
+  .sum table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .sum td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .sum td:first-child { color: var(--muted); font-size: 13px; font-weight: 700; width: 34%; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .saved li { font-size: 14px; margin: 4px 0; }
+  [hidden] { display: none !important; }
+  @media print {
+    body { background: #fff; color: #000; } .hero, #form, .noprint, .toast { display: none !important; }
+    .card { border: 1px solid #999; } #done { display: block !important; }
+  }
+  .pin { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pin input { max-width: 180px; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+  .pin label { font-size: 14px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .warn { font-size: 13px; color: var(--muted); background: rgba(224,163,58,.14); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; font-weight: 600; margin-top: 6px; }
+  .check input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--kf-teal); }
+  /* lock screen */
+  .lock { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .lockbox { width: 100%; max-width: 380px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.12); }
+  .lockbox .top { background: var(--kf-teal); padding: 22px; text-align: center; border-bottom: 5px solid var(--kf-lime); }
+  .lockbox .top img { height: 70px; }
+  .lockbox form { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .lockbox h2 { margin: 0; font-size: 20px; }
+  .lockbox p { margin: 0; color: var(--muted); font-size: 14px; }
+  .lockbox input[type=password] { font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); width: 100%; }
+  .lockbox input[type=password]:focus { outline: none; border-color: var(--kf-teal); }
+  .lockbox label.rem { font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .lockbox button { font: inherit; font-size: 17px; font-weight: 700; padding: 13px; border-radius: 10px; border: 0; background: var(--kf-teal); color: #fff; cursor: pointer; }
+  .lockbox .err { color: var(--red); font-size: 14px; font-weight: 600; min-height: 1.2em; }
+  .lockbox .back { text-align: center; font-size: 14px; padding: 0 20px 18px; }
+  .lockbox .back a { color: var(--kf-teal); }
+</style>
+<script data-kf-fresh>(function(){var B='20261217150545';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+</head>
+<body>
+<div class="lock" id="lock">
+  <div class="lockbox">
+    <div class="top"><img src="../assets/logo.png" alt="Kainai Forage"></div>
+    <form id="unlock">
+      <h2>Attendance Report</h2>
+      <p>For managers and supervisors. Enter the password.</p>
+      <input type="password" id="pw" inputmode="numeric" autocomplete="current-password" placeholder="Password" required>
+      <label class="rem"><input type="checkbox" id="remember" checked> Remember on this device</label>
+      <div class="err" id="lerr"></div>
+      <button type="submit" id="ugo">Unlock</button>
+    </form>
+    <div class="back"><a href="../">← Back to Kainai hub</a></div>
+  </div>
+</div>
+<div class="wrap" id="app" hidden>
+  <header class="hero">
+    <div class="top"><img src="../assets/logo.png" alt="Kainai Forage"><a href="../">← Hub</a></div>
+    <h1>Attendance Report</h1>
+    <p class="sub">For managers and supervisors. Send HR every early departure, call-in and vacation request you deal with, including the ones you approve.</p>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <section class="card">
+      <h2><span class="n">1</span>You</h2>
+      <div class="names">
+        <label>Your name<input type="text" id="sup" required></label>
+      </div>
+      <div class="q">Plant</div>
+      <div class="chips" data-name="plant" data-one data-opts="Steffany|Sea Biscuit|Other"></div>
+      <div class="q">Shift</div>
+      <div class="chips" data-name="shift" data-one data-opts="Day|Night"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>Employee and what happened</h2>
+      <div class="names">
+        <label>Employee name<input type="text" id="emp" required></label>
+        <label>Date<input type="date" id="date" required></label>
+        <label>Time (left, called in or asked)<input type="text" id="time" placeholder="e.g. 11:30 PM"></label>
+      </div>
+      <div class="q">Situation</div>
+      <div class="chips grid" data-name="situation" data-one data-opts="Asked to leave early|Called in, can't come to work|Vacation request inside the notice period|Left or missed a shift without asking|Late arrival|Other"></div>
+      <div class="q">Vacation dates asked for (vacation requests only)</div>
+      <input type="text" id="vac" placeholder="e.g. Dec 29 to Jan 2">
+      <div class="q">Reason the employee gave</div>
+      <input type="text" id="reason" placeholder="Short. No medical details.">
+      <label class="check"><input type="checkbox" id="protected"> Possible medical, family emergency or other protected reason. HR to follow up.</label>
+      <p class="warn">Don't write medical details here. Tick the box and HR will follow up with the employee.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">3</span>Your answer</h2>
+      <div class="q">Your decision</div>
+      <div class="chips" data-name="decision" data-one data-opts="Approved|Not approved|No request made"></div>
+      <div class="q">What you told the employee about attendance points</div>
+      <div class="chips grid" data-name="points" data-one data-opts="Points will apply|No points|HR will confirm|Didn't discuss points"></div>
+      <div class="q">Did you remind them of the attendance process?</div>
+      <div class="chips" data-name="reminded" data-one data-opts="Yes|No|Not needed"></div>
+      <div class="q">Anything else HR should know (optional)</div>
+      <textarea id="notes"></textarea>
+    </section>
+
+    <div class="err" id="err"></div>
+    <button class="btn" type="submit" id="go">Send to HR</button>
+  </form>
+
+  <section class="card sum" id="done" hidden>
+    <h2>Report</h2>
+    <p class="hint" id="sendNote"></p>
+    <div id="sum"></div>
+    <div class="btns noprint" style="margin-top:14px">
+      <button class="btn" type="button" id="again">New report</button>
+      <button class="btn alt" type="button" id="retry" hidden>Try sending again</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// The address of the Apps Script that emails HR is encrypted with the page password (AES-GCM, PBKDF2-SHA256).
+// The script checks the same password (script property ATTENDANCE_PIN) before sending anything.
+const BLOB = __BLOB__;
+let ENDPOINT = '', PW = '';
+const PWKEY = 'kf-att-pw';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+
+document.querySelectorAll('.chips[data-opts]').forEach((g) => {
+  g.innerHTML = g.dataset.opts.split('|').map((o) => `<button type="button" class="chip" data-v="${esc(o)}">${esc(o)}</button>`).join('');
+});
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const g = c.parentElement; g.querySelectorAll('.chip').forEach((x) => x !== c && x.classList.remove('on')); c.classList.toggle('on');
+});
+const pick = (name) => { const c = document.querySelector(`.chips[data-name="${name}"] .chip.on`); return c ? c.dataset.v : ''; };
+const d = new Date(); $('date').value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+$('sup').value = ls.get('kf-att-sup') || '';
+
+let last = null;
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const r = { sup: $('sup').value.trim(), plant: pick('plant'), shift: pick('shift'), emp: $('emp').value.trim(), date: $('date').value,
+    time: $('time').value.trim(), situation: pick('situation'), vac: $('vac').value.trim(), reason: $('reason').value.trim(),
+    protectedReason: $('protected').checked, decision: pick('decision'), points: pick('points'), reminded: pick('reminded'), notes: $('notes').value.trim() };
+  const missing = [!r.sup && 'your name', !r.plant && 'plant', !r.emp && 'employee name', !r.date && 'date', !r.situation && 'situation', !r.decision && 'your decision', !r.points && 'what you told them about points'].filter(Boolean);
+  if (missing.length) { $('err').textContent = 'Still needed: ' + missing.join(', ') + '.'; return; }
+  $('err').textContent = '';
+  ls.set('kf-att-sup', r.sup);
+  last = r;
+  await send(r);
+});
+
+async function send(r) {
+  $('go').disabled = true; $('go').textContent = 'Sending…';
+  const body = JSON.stringify({ type: 'attendance', pin: PW, report: r });
+  let ok = false, msg = '';
+  try {
+    const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body });
+    const j = await res.json();
+    ok = !!j.ok; msg = j.error || '';
+  } catch (err) {
+    // The reply couldn't be read: send it the simple way. It still reaches HR if the PIN is right.
+    try { await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body }); ok = true; msg = 'unconfirmed'; }
+    catch (e2) { ok = false; msg = 'offline'; }
+  }
+  $('go').disabled = false; $('go').textContent = 'Send to HR';
+  if (!ok && msg === 'PIN') { $('err').textContent = 'The office did not accept the password. Ask the production manager to check the attendance script.'; return; }
+  if (!ok && msg !== 'offline') { $('err').textContent = 'Not sent: ' + msg; return; }
+  const rows = [['Employee', r.emp], ['Date', r.date + (r.time ? ' · ' + r.time : '')], ['Plant / shift', [r.plant, r.shift].filter(Boolean).join(' · ')], ['Situation', r.situation],
+    ['Vacation dates', r.vac || '–'], ['Reason given', r.reason || '–'], ['Protected reason?', r.protectedReason ? 'Possibly. HR to follow up' : 'No'], ['Your decision', r.decision],
+    ['Told about points', r.points], ['Reminded of process', r.reminded || '–'], ['Notes', r.notes || '–'], ['Supervisor', r.sup]];
+  $('sum').innerHTML = '<table>' + rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') + '</table>';
+  $('sendNote').textContent = msg === 'offline' ? 'Not sent: no connection. Press "Try sending again" when you have signal.'
+    : msg === 'unconfirmed' ? '✓ Sent to HR (hr@kainaiforage.ca). Keep this screen if you want a record.' : '✓ Emailed to HR (hr@kainaiforage.ca).';
+  $('retry').hidden = msg !== 'offline';
+  $('form').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
+}
+$('retry').onclick = async () => { $('form').hidden = false; $('done').hidden = true; if (last) await send(last); };
+$('again').onclick = () => { location.href = location.pathname; };
+
+const b64 = (x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0));
+async function decrypt(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(BLOB.salt), iterations: BLOB.iter, hash: 'SHA-256'},
+    base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(BLOB.iv)}, key, b64(BLOB.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function tryUnlock(pw, remember, quiet) {
+  $('ugo').disabled = true; $('ugo').textContent = 'Unlocking…'; $('lerr').textContent = '';
+  try {
+    const data = await decrypt(pw);
+    ENDPOINT = data.endpoint; PW = pw;
+    if (remember) ls.set(PWKEY, pw);
+    $('lock').hidden = true; $('app').hidden = false;
+  } catch (e) {
+    if (!quiet) { ls.set(PWKEY, null); $('lerr').textContent = window.crypto && crypto.subtle ? 'Wrong password. Try again.' : 'This browser cannot unlock the page. Open it over https in Chrome, Safari or Edge.'; }
+  }
+  $('ugo').disabled = false; $('ugo').textContent = 'Unlock';
+}
+$('unlock').addEventListener('submit', (e) => { e.preventDefault(); tryUnlock($('pw').value, $('remember').checked); });
+(async () => {
+  const saved = ls.get(PWKEY) || ls.get('kf-dash-pw');   // same password as the Production Dashboard
+  if (saved) await tryUnlock(saved, true, true);
+})();
+</script>
+</body>
+</html>

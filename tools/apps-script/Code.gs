@@ -1,7 +1,7 @@
 /**
  * Kainai Forage reports: receives Daily Equipment Checks and Downtime Event Reports
  * from the Operations Hub, saves each one as a row in this Google Sheet, and emails it.
- * Attendance Reports (supervisors only, PIN in script property ATTENDANCE_PIN) are emailed to HR_EMAIL and not stored.
+ * Attendance Reports (supervisors only; page password checked against script property ATTENDANCE_PIN) are emailed to HR_EMAIL and not stored.
  *
  * Set up once, signed in as wildemetalworks@gmail.com:
  *   1. Make a new Google Sheet (sheets.new) and name it "Kainai Reports".
@@ -27,7 +27,8 @@ const EMAIL_TO = 'wildemetalworks@gmail.com';   // more than one: 'a@x.com,b@y.c
 const EMAIL_CHECKS = 'none';                      // 'all' = every daily check, 'fails' = only checks with a failed item, 'none'
 const EMAIL_EVENTS = 'none';                      // 'all' or 'none'
 const HR_EMAIL = 'hr@kainaiforage.ca';            // attendance reports go here
-// The attendance form's PIN lives in Project Settings > Script properties as ATTENDANCE_PIN (never in this file).
+// The attendance page password (same one supervisors type to open the page) lives in
+// Project Settings > Script properties as ATTENDANCE_PIN (never in this file).
 const DROPBOX_FOLDER = '/Kainai Reports';         // where the PDFs go in Dropbox
 const ATTACH_PDF = true;                          // attach the PDF to each email
 // ---------------------------------------------------------------------------

@@ -66,11 +66,40 @@
   .warn { font-size: 13px; color: var(--muted); background: rgba(224,163,58,.14); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
   .check { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; font-weight: 600; margin-top: 6px; }
   .check input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--kf-teal); }
+  /* lock screen */
+  .lock { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .lockbox { width: 100%; max-width: 380px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.12); }
+  .lockbox .top { background: var(--kf-teal); padding: 22px; text-align: center; border-bottom: 5px solid var(--kf-lime); }
+  .lockbox .top img { height: 70px; }
+  .lockbox form { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .lockbox h2 { margin: 0; font-size: 20px; }
+  .lockbox p { margin: 0; color: var(--muted); font-size: 14px; }
+  .lockbox input[type=password] { font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); width: 100%; }
+  .lockbox input[type=password]:focus { outline: none; border-color: var(--kf-teal); }
+  .lockbox label.rem { font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .lockbox button { font: inherit; font-size: 17px; font-weight: 700; padding: 13px; border-radius: 10px; border: 0; background: var(--kf-teal); color: #fff; cursor: pointer; }
+  .lockbox .err { color: var(--red); font-size: 14px; font-weight: 600; min-height: 1.2em; }
+  .lockbox .back { text-align: center; font-size: 14px; padding: 0 20px 18px; }
+  .lockbox .back a { color: var(--kf-teal); }
 </style>
 <script data-kf-fresh>(function(){var B='20261217150545';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
-<div class="wrap">
+<div class="lock" id="lock">
+  <div class="lockbox">
+    <div class="top"><img src="../assets/logo.png" alt="Kainai Forage"></div>
+    <form id="unlock">
+      <h2>Attendance Report</h2>
+      <p>For managers and supervisors. Enter the password.</p>
+      <input type="password" id="pw" inputmode="numeric" autocomplete="current-password" placeholder="Password" required>
+      <label class="rem"><input type="checkbox" id="remember" checked> Remember on this device</label>
+      <div class="err" id="lerr"></div>
+      <button type="submit" id="ugo">Unlock</button>
+    </form>
+    <div class="back"><a href="../">← Back to Kainai hub</a></div>
+  </div>
+</div>
+<div class="wrap" id="app" hidden>
   <header class="hero">
     <div class="top"><img src="../assets/logo.png" alt="Kainai Forage"><a href="../">← Hub</a></div>
     <h1>Attendance Report</h1>
@@ -118,15 +147,8 @@
       <textarea id="notes"></textarea>
     </section>
 
-    <section class="card">
-      <h2><span class="n">4</span>Send to HR</h2>
-      <div class="pin">
-        <input type="password" id="pin" inputmode="numeric" placeholder="PIN" required>
-        <label><input type="checkbox" id="rememberPin"> Remember on this phone</label>
-      </div>
-      <div class="err" id="err"></div>
-      <button class="btn" type="submit" id="go">Send to HR</button>
-    </section>
+    <div class="err" id="err"></div>
+    <button class="btn" type="submit" id="go">Send to HR</button>
   </form>
 
   <section class="card sum" id="done" hidden>
@@ -141,8 +163,11 @@
 </div>
 <div class="toast" id="toast"></div>
 <script>
-// Same Google Apps Script web app as the daily checks and event reports. It checks the PIN and emails HR.
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzthq2Ca3vneK05pNoo3Qg6BYKY12eujgHsz2W_qFhxrdeIaHmEgSWeuAThzcu_LlUB_g/exec';
+// The address of the Apps Script that emails HR is encrypted with the page password (AES-GCM, PBKDF2-SHA256).
+// The script checks the same password (script property ATTENDANCE_PIN) before sending anything.
+const BLOB = {"v": 1, "iter": 310000, "salt": "SWq/vw4Tl9pfqFgyG2NFIA==", "iv": "vBqjMRbvtZACwTYH", "ct": "I4O5uZR/crraLVN2m4TvHrDavUU1aV161kgaSP+KEiotJ6pYfbb13sxv2LdBjnce5WPzWdV3S9xGLpcKigC/l2XAR6ky/FdmQH+hg7VAlXO5fKbMhTGen/q6XN6XluaBQfp/J7WTP/yzo05i7I7h8G22nxcCzRGRDxr5NB6Ag+B4s+FjlOTO9naIuLqp1hcSPAc="};
+let ENDPOINT = '', PW = '';
+const PWKEY = 'kf-att-pw';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
@@ -157,7 +182,6 @@ document.addEventListener('click', (e) => {
 const pick = (name) => { const c = document.querySelector(`.chips[data-name="${name}"] .chip.on`); return c ? c.dataset.v : ''; };
 const d = new Date(); $('date').value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 $('sup').value = ls.get('kf-att-sup') || '';
-if (ls.get('kf-att-pin')) { $('pin').value = ls.get('kf-att-pin'); $('rememberPin').checked = true; }
 
 let last = null;
 $('form').addEventListener('submit', async (e) => {
@@ -165,18 +189,17 @@ $('form').addEventListener('submit', async (e) => {
   const r = { sup: $('sup').value.trim(), plant: pick('plant'), shift: pick('shift'), emp: $('emp').value.trim(), date: $('date').value,
     time: $('time').value.trim(), situation: pick('situation'), vac: $('vac').value.trim(), reason: $('reason').value.trim(),
     protectedReason: $('protected').checked, decision: pick('decision'), points: pick('points'), reminded: pick('reminded'), notes: $('notes').value.trim() };
-  const missing = [!r.sup && 'your name', !r.plant && 'plant', !r.emp && 'employee name', !r.date && 'date', !r.situation && 'situation', !r.decision && 'your decision', !r.points && 'what you told them about points', !$('pin').value && 'PIN'].filter(Boolean);
+  const missing = [!r.sup && 'your name', !r.plant && 'plant', !r.emp && 'employee name', !r.date && 'date', !r.situation && 'situation', !r.decision && 'your decision', !r.points && 'what you told them about points'].filter(Boolean);
   if (missing.length) { $('err').textContent = 'Still needed: ' + missing.join(', ') + '.'; return; }
   $('err').textContent = '';
   ls.set('kf-att-sup', r.sup);
-  ls.set('kf-att-pin', $('rememberPin').checked ? $('pin').value : null);
   last = r;
   await send(r);
 });
 
 async function send(r) {
   $('go').disabled = true; $('go').textContent = 'Sending…';
-  const body = JSON.stringify({ type: 'attendance', pin: $('pin').value, report: r });
+  const body = JSON.stringify({ type: 'attendance', pin: PW, report: r });
   let ok = false, msg = '';
   try {
     const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body });
@@ -188,7 +211,7 @@ async function send(r) {
     catch (e2) { ok = false; msg = 'offline'; }
   }
   $('go').disabled = false; $('go').textContent = 'Send to HR';
-  if (!ok && msg === 'PIN') { $('err').textContent = 'That PIN is not right. Check with HR or the production manager.'; ls.set('kf-att-pin', null); return; }
+  if (!ok && msg === 'PIN') { $('err').textContent = 'The office did not accept the password. Ask the production manager to check the attendance script.'; return; }
   if (!ok && msg !== 'offline') { $('err').textContent = 'Not sent: ' + msg; return; }
   const rows = [['Employee', r.emp], ['Date', r.date + (r.time ? ' · ' + r.time : '')], ['Plant / shift', [r.plant, r.shift].filter(Boolean).join(' · ')], ['Situation', r.situation],
     ['Vacation dates', r.vac || '–'], ['Reason given', r.reason || '–'], ['Protected reason?', r.protectedReason ? 'Possibly. HR to follow up' : 'No'], ['Your decision', r.decision],
@@ -201,6 +224,32 @@ async function send(r) {
 }
 $('retry').onclick = async () => { $('form').hidden = false; $('done').hidden = true; if (last) await send(last); };
 $('again').onclick = () => { location.href = location.pathname; };
+
+const b64 = (x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0));
+async function decrypt(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(BLOB.salt), iterations: BLOB.iter, hash: 'SHA-256'},
+    base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(BLOB.iv)}, key, b64(BLOB.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function tryUnlock(pw, remember, quiet) {
+  $('ugo').disabled = true; $('ugo').textContent = 'Unlocking…'; $('lerr').textContent = '';
+  try {
+    const data = await decrypt(pw);
+    ENDPOINT = data.endpoint; PW = pw;
+    if (remember) ls.set(PWKEY, pw);
+    $('lock').hidden = true; $('app').hidden = false;
+  } catch (e) {
+    if (!quiet) { ls.set(PWKEY, null); $('lerr').textContent = window.crypto && crypto.subtle ? 'Wrong password. Try again.' : 'This browser cannot unlock the page. Open it over https in Chrome, Safari or Edge.'; }
+  }
+  $('ugo').disabled = false; $('ugo').textContent = 'Unlock';
+}
+$('unlock').addEventListener('submit', (e) => { e.preventDefault(); tryUnlock($('pw').value, $('remember').checked); });
+(async () => {
+  const saved = ls.get(PWKEY) || ls.get('kf-dash-pw');   // same password as the Production Dashboard
+  if (saved) await tryUnlock(saved, true, true);
+})();
 </script>
 </body>
 </html>

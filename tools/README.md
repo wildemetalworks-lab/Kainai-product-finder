@@ -1,5 +1,7 @@
 # Building the pages
 
+Attendance page: python3 tools/build_attendance.py --password '<password>' (same value as the ATTENDANCE_PIN script property).
+
 Special bays (tools/template.html, SPECIAL): Shed 6 Bay 9 = Taiwan / yellow-tag bales only, stack 3 wide x 3 high (shed coordinator, Dec 15 2026). Lots there get a yellow tag in the Finder; a notice sits under the search box.
 
 **Daily update (Finder + Dashboard in one go):**
