@@ -34,3 +34,9 @@ Header and index banner show only the map name. Do not add shed count dates.
 **Event reports** (`events/index.html`): static page, no build step. Areas and choices per plant are in the PLANTS object at the top of the script, copied from the paper Downtime Event Report forms.
 
 **Auto-refresh**: after any rebuild, run `python3 tools/stamp.py` before committing. It stamps every page and writes `version.json`; pages compare their stamp with `version.json` and reload themselves if a phone has an old copy cached.
+
+## Event reports in the KPI (Dec 20)
+`kpi_update.py` takes an optional 4th argument, `events.json`, built from the Kainai Reports sheet tabs
+"Downtime - Steffany" and "Downtime - Sea Biscuit". Event reports are treated as more accurate than the Pressing Report:
+any Pressing Report row on the same day that clashes with an event (within 60 min, or the same shift and area) is removed and never re-added.
+Skip test rows (Dec 6 / supervisor Test), collapse duplicate submissions of the same stop, and leave out "Operational" events.
