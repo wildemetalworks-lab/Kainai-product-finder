@@ -112,6 +112,10 @@ def press_events(ws):
     return out
 
 
+# Same person written different ways in "Who Repaired" (John, Dec 22: plain "Randy" is Randy C).
+MECHANIC_ALIAS = {'Randy': 'Randy C'}
+
+
 def repair_log(ws, plant):
     """Every downtime entry with a name in "Who Repaired", for the mechanic repair leaderboard.
     One line per person named; a repair done by two people counts for each of them.
@@ -125,7 +129,8 @@ def repair_log(ws, plant):
         names = [n for n in re.split(r'\s*(?:/|,|&|\band\b|\+)\s*', str(who or '').strip()) if n]
         if not names:
             continue
-        names = list(dict.fromkeys(' '.join(w[:1].upper() + w[1:] for w in n.split()) for n in names))
+        names = [' '.join(w[:1].upper() + w[1:] for w in n.split()) for n in names]
+        names = list(dict.fromkeys(MECHANIC_ALIAS.get(n, n) for n in names))
         mins = down.hour * 60 + down.minute if isinstance(down, (dt.time, dt.datetime)) else 0
         mech = 1 if str(cause or '').strip().lower() in MECH else 0
         for n in names:
