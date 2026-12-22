@@ -112,27 +112,24 @@ def press_events(ws):
     return out
 
 
-FOREMEN = {'mason': 'Mason', 'isaiah': 'Isaiah', 'stephen': 'Stephen', 'stephan': 'Stephen', 'stevie': 'Stephen',
-           'stevie w': 'Stephen', 'sabrina': 'Sabrina', 'sbrina': 'Sabrina', 'alvin': 'Alvin', 'avin': 'Alvin',
-           'big al': 'Alvin', 'quentin': 'Quentin'}
-
-
-def foreman_log(ws, plant):
-    """Every downtime entry with a crew foreman in "Reported By", for the foreman repair leaderboard.
-    Entries with no name are left out. Staffing stops are not repairs and are left out too."""
+def repair_log(ws, plant):
+    """Every downtime entry with a name in "Who Repaired", for the mechanic repair leaderboard.
+    One line per person named; a repair done by two people counts for each of them.
+    Entries with no name in "Who Repaired" are left out."""
     out = []
     for r in ws.iter_rows(min_row=2, values_only=True):
         r = (list(r) + [None] * 16)[:16]
-        d, sh, t, _dt, rep_by, _mi, area, cause, issue, repair, down = r[:11]
+        d, cause, down, who = r[0], r[7], r[10], r[14]
         if not isinstance(d, dt.datetime):
             continue
-        f = FOREMEN.get(re.sub(r'\s+', ' ', str(rep_by or '')).strip().lower())
-        cause = str(cause or '').strip()
-        if not f or cause.lower().startswith('staffing'):
+        names = [n for n in re.split(r'\s*(?:/|,|&|\band\b|\+)\s*', str(who or '').strip()) if n]
+        if not names:
             continue
+        names = list(dict.fromkeys(' '.join(w[:1].upper() + w[1:] for w in n.split()) for n in names))
         mins = down.hour * 60 + down.minute if isinstance(down, (dt.time, dt.datetime)) else 0
-        out.append([d.date().isoformat(), plant, f, 1 if str(repair or '').strip() else 0,
-                    1 if cause.lower() in MECH else 0, mins])
+        mech = 1 if str(cause or '').strip().lower() in MECH else 0
+        for n in names:
+            out.append([d.date().isoformat(), plant, n, len(names), mech, mins])
     return out
 
 
@@ -149,7 +146,7 @@ def main():
     o = ap.parse_args()
     pw = openpyxl.load_workbook(o.press, read_only=True, data_only=True)
     press = {'new': press_events(pw['Downtime Report Steffeny']), 'old': press_events(pw['Downtime Report Sea Biscuit'])}
-    flog = foreman_log(pw['Downtime Report Steffeny'], 'new') + foreman_log(pw['Downtime Report Sea Biscuit'], 'old')
+    rlog = repair_log(pw['Downtime Report Steffeny'], 'new') + repair_log(pw['Downtime Report Sea Biscuit'], 'old')
     kpi = {'new': [], 'old': []}
     reports, kpi_from, kpi_through = [], None, None
     if o.kpi:
@@ -174,7 +171,7 @@ def main():
         f, t = dt.date.fromisoformat(kpi_from), dt.date.fromisoformat(kpi_through)
         src = f'maintenance report for {f:%b %-d} to {t:%b %-d}, Pressing Report downtime tabs for other dates'
     data = {'built': dt.date.today().isoformat(), 'through': through, 'source': src, 'kpi_through': kpi_through,
-            'plants': plants, 'reports': reports, 'foremen': flog}
+            'plants': plants, 'reports': reports, 'repairs': rlog}
     first = min(e['date'] for p in plants.values() for e in p['events'])
     data['start'] = first[:8] + '01'
     tpl = open(os.path.join(here, 'maintenance_template.html')).read()

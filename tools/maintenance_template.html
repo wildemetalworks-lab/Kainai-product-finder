@@ -104,7 +104,7 @@
   details.rp summary { cursor: pointer; padding: 12px 0; font-weight: 800; font-size: 15px; }
   td.wr { white-space: normal; min-width: 180px; }
 </style>
-<script data-kf-fresh>(function(){var B='20261222231954';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261222233949';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -133,8 +133,8 @@
   </header>
 
   <section class="card">
-    <h2 id="rbtitle">Foreman leaderboard: repairs completed</h2>
-    <p class="desc">Both plants. Counts downtime entries in the Pressing Report where a foreman is named in "Reported By" and a repair was written down. Entries with no name, and staffing stops, are not counted. Ranked by repairs completed.</p>
+    <h2 id="rbtitle">Mechanic leaderboard: repairs completed</h2>
+    <p class="desc">Both plants. Counts downtime entries in the Pressing Report downtime tabs by the name in "Who Repaired". A repair two people worked on counts for each of them. Entries with no name are not counted. Ranked by repairs completed.</p>
     <div class="seg" id="rbseg"></div>
     <div class="tw" id="repboard"></div>
   </section>
@@ -241,8 +241,7 @@ function start(data) {
 }
 
 function board() {
-  const FOREMEN = ['Mason', 'Isaiah', 'Stephen', 'Sabrina', 'Alvin', 'Quentin'];
-  const L = (D0.foremen || []).map((r) => ({date: r[0], plant: r[1], f: r[2], fixed: r[3], mech: r[4], min: r[5]}));
+  const L = (D0.repairs || []).map((r) => ({date: r[0], plant: r[1], who: r[2], crew: r[3], mech: r[4], min: r[5]}));
   const thr = D0.through, cm = thr.slice(0, 7), cy = thr.slice(0, 4);
   const back = (n) => { const d = D(thr); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
   const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -251,21 +250,21 @@ function board() {
   const draw = () => {
     const [, label, from] = periods.find((p) => p[0] === cur);
     const rs = L.filter((r) => r.date >= from && r.date <= thr);
-    const rows = FOREMEN.map((f) => {
-      const m = rs.filter((r) => r.f === f), fx = m.filter((r) => r.fixed);
-      return {f, logged: m.length, fixed: fx.length, mech: fx.filter((r) => r.mech).length, min: fx.reduce((a, r) => a + r.min, 0),
-        open: m.length - fx.length, plants: [...new Set(m.map((r) => r.plant))].map((p) => p === 'new' ? 'Steffany' : 'Sea Biscuit').join(', ')};
-    });
-    const ranked = rows.filter((r) => r.fixed > 0).sort((a, b) => b.fixed - a.fixed || b.mech - a.mech || a.open - b.open);
-    const rest = rows.filter((r) => r.fixed === 0);
-    const max = ranked.length ? ranked[0].fixed : 1;
-    let h = '<table class="board"><thead><tr><th>#</th><th>Foreman</th><th class="n">Repairs completed</th><th class="n">Mechanical</th><th class="n">Downtime (min)</th><th class="n">Logged, no repair</th><th></th></tr></thead><tbody>';
+    const by = new Map();
+    for (const r of rs) {
+      const m = by.get(r.who) || {who: r.who, n: 0, solo: 0, mech: 0, min: 0, plants: new Set()};
+      m.n++; if (r.crew === 1) m.solo++; m.mech += r.mech; m.min += r.min; m.plants.add(r.plant); by.set(r.who, m);
+    }
+    const ranked = [...by.values()].sort((a, b) => b.n - a.n || b.mech - a.mech || a.who.localeCompare(b.who));
+    const max = ranked.length ? ranked[0].n : 1;
+    let h = '<table class="board"><thead><tr><th>#</th><th>Mechanic</th><th class="n">Repairs</th><th class="n">On their own</th><th class="n">With others</th><th class="n">Mechanical</th><th class="n">Downtime (min)</th><th></th></tr></thead><tbody>';
     ranked.forEach((r, i) => {
-      h += `<tr><td><span class="rk ${i < 3 ? 'g' + (i + 1) : ''}">${i + 1}</span></td><td><span class="who">${r.f}</span><br><span class="desc" style="font-size:12px">${r.plants}</span></td><td class="n"><b>${r.fixed}</b></td><td class="n">${r.mech}</td><td class="n">${fmt(r.min)}</td><td class="n">${r.open ? `<span class="pill bad">${r.open}</span>` : '0'}</td><td style="width:28%"><div class="rbar" style="width:${r.fixed / max * 100}%"></div></td></tr>`;
+      const pl = [...r.plants].map((p) => p === 'new' ? 'Steffany' : 'Sea Biscuit').join(', ');
+      h += `<tr><td><span class="rk ${i < 3 ? 'g' + (i + 1) : ''}">${i + 1}</span></td><td><span class="who">${esc(r.who)}</span><br><span class="desc" style="font-size:12px">${pl}</span></td><td class="n"><b>${r.n}</b></td><td class="n">${r.solo}</td><td class="n">${r.n - r.solo}</td><td class="n">${r.mech}</td><td class="n">${fmt(r.min)}</td><td style="width:26%"><div class="rbar" style="width:${r.n / max * 100}%"></div></td></tr>`;
     });
-    rest.forEach((r) => { h += `<tr class="unr"><td>–</td><td><span class="who">${r.f}</span></td><td colspan="5">${r.logged ? `${r.logged} logged, no repair written` : 'No named entries in this period'}</td></tr>`; });
+    if (!ranked.length) h += '<tr class="unr"><td colspan="8">No named repairs in this period.</td></tr>';
     $('repboard').innerHTML = h + '</tbody></table>';
-    $('rbtitle').textContent = ranked.length ? `Foreman leaderboard, ${label}: ${ranked[0].f} leads with ${ranked[0].fixed} repairs` : `Foreman leaderboard, ${label}`;
+    $('rbtitle').textContent = ranked.length ? `Mechanic leaderboard, ${label}: ${ranked[0].who} leads with ${ranked[0].n} repairs` : `Mechanic leaderboard, ${label}`;
     $('rbseg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === cur));
   };
   $('rbseg').innerHTML = periods.map(([k, l]) => `<button type="button" data-k="${k}">${l}</button>`).join('');

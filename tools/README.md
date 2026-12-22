@@ -47,5 +47,5 @@ Only the six crew foremen are ranked: Mason, Isaiah, Stephen, Sabrina, Alvin, Qu
 - Production dashboard, "tier goals": the foreman is the "Crew Forman" row of each shift block. Each shift that pressed > 0 MT
   is scored against that plant's 8-hour tier goals (Tier goals tab of Production Plant Shifts): Steffany 80 / 104 / 120 MT,
   Sea Biscuit 56 / 72 / 80 MT. Points 1 / 2 / 3; ranked by average points per shift, minimum 5 shifts in the period.
-- Maintenance, "repairs completed": downtime-tab rows where "Reported By" is a foreman and a Repair is written. Rows with no
-  name and staffing stops are not counted.
+- Maintenance, "repairs completed" ranks the MECHANICS, not foremen (John, Dec 22): the "Who Repaired" column of the
+  Pressing Report downtime tabs. "Rob/Justin" counts once for each. Rows with no name in Who Repaired are not counted.
