@@ -40,3 +40,12 @@ Header and index banner show only the map name. Do not add shed count dates.
 "Downtime - Steffany" and "Downtime - Sea Biscuit". Event reports are treated as more accurate than the Pressing Report:
 any Pressing Report row on the same day that clashes with an event (within 60 min, or the same shift and area) is removed and never re-added.
 Skip test rows (Dec 6 / supervisor Test), collapse duplicate submissions of the same stop, and leave out "Operational" events.
+
+## Foreman leaderboards (Dec 22)
+Only the six crew foremen are ranked: Mason, Isaiah, Stephen, Sabrina, Alvin, Quentin. Spelling variants in the reports
+(ISAIAH, Stephan, Stevie, Sbrina, Avin, Big Al...) are mapped to these names in press_loader.py and build_maintenance.py (FOREMEN).
+- Production dashboard, "tier goals": the foreman is the "Crew Forman" row of each shift block. Each shift that pressed > 0 MT
+  is scored against that plant's 8-hour tier goals (Tier goals tab of Production Plant Shifts): Steffany 80 / 104 / 120 MT,
+  Sea Biscuit 56 / 72 / 80 MT. Points 1 / 2 / 3; ranked by average points per shift, minimum 5 shifts in the period.
+- Maintenance, "repairs completed": downtime-tab rows where "Reported By" is a foreman and a Repair is written. Rows with no
+  name and staffing stops are not counted.

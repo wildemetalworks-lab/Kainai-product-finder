@@ -18,6 +18,14 @@ import openpyxl
 MON = {m: i for i, m in enumerate(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], 1)}
 TAB = re.compile(r'^([A-Z][a-z]{2}) (\d{1,2}),(\d{4})$')
 HEAD = re.compile(r'^Plant\s*([12])\s+(Day|Night)', re.I)
+# The six crew foremen ranked on the dashboard; spelling variants seen in the reports map to one name.
+FOREMEN = {'mason': 'Mason', 'isaiah': 'Isaiah', 'stephen': 'Stephen', 'stephan': 'Stephen', 'stevie': 'Stephen',
+           'stevie w': 'Stephen', 'sabrina': 'Sabrina', 'sbrina': 'Sabrina', 'alvin': 'Alvin', 'avin': 'Alvin',
+           'big al': 'Alvin', 'quentin': 'Quentin'}
+
+
+def foreman(v):
+    return FOREMEN.get(re.sub(r'\s+', ' ', str(v or '')).strip().lower(), '')
 
 
 def num(v):
@@ -35,12 +43,14 @@ def read_day(ws, date):
         m = HEAD.match(a)
         if m:
             cur = {'date': date, 'plant': 'Plant ' + m.group(1), 'shift': m.group(2).capitalize(), 'mt': 0.0, 'crew': 0,
-                   'hcut_mt': 0.0, 'fcut_mt': 0.0, 'bbmag_mt': 0.0, 'bbraw_mt': 0.0, 'products': [], 'notes': []}
+                   'hcut_mt': 0.0, 'fcut_mt': 0.0, 'bbmag_mt': 0.0, 'bbraw_mt': 0.0, 'products': [], 'notes': [], 'foreman': ''}
             blocks.append(cur)
             continue
         if cur is None:
             continue
         name, note, prod, fmt, mt = cells[1], cells[2], cells[5], cells[6], num(cells[18])
+        if a.lower().startswith('crew for'):
+            cur['foreman'] = foreman(name)
         if a.startswith(('Crew', 'Trainee')):
             if name not in (None, ''):
                 cur['crew'] += 1
@@ -63,7 +73,7 @@ def read_day(ws, date):
         out.append({'key': f"{date} {b['plant']} {b['shift']}", 'date': date, 'plant': b['plant'], 'shift': b['shift'],
                     'mt': round(b['mt'], 3), 'crew': b['crew'], 'hcut_mt': round(b['hcut_mt'], 3), 'fcut_mt': round(b['fcut_mt'], 3),
                     'bbmag_mt': round(b['bbmag_mt'], 3), 'bbraw_mt': round(b['bbraw_mt'], 3),
-                    'products': ', '.join(b['products']), 'note': ' · '.join(b['notes'])})
+                    'products': ', '.join(b['products']), 'note': ' · '.join(b['notes']), 'foreman': b['foreman']})
     return out
 
 

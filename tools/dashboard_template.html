@@ -82,9 +82,21 @@
   details.chk { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
   details.chk summary { cursor: pointer; padding: 10px 0; font-weight: 700; font-size: 14px; }
   tr.ex td { color: var(--muted); }
+  /* leaderboards */
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 0 0 12px; }
+  .seg button { font: inherit; font-size: 13px; font-weight: 700; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { background: var(--kf-teal); color: #fff; }
+  .board td { vertical-align: middle; }
+  .rk { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 800; font-size: 13px; background: var(--grid); color: var(--fg); }
+  .rk.g1 { background: #e0a33a; color: #fff; } .rk.g2 { background: #9aa8a3; color: #fff; } .rk.g3 { background: #b07a4f; color: #fff; }
+  .who { font-weight: 800; font-size: 15px; }
+  .tierbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--grid); min-width: 120px; }
+  .tierbar i { display: block; height: 100%; }
+  .t1 { background: #85c883; } .t2 { background: #4fa08f; } .t3 { background: #1d5248; }
+  tr.unr td { color: var(--muted); }
   [hidden] { display: none !important; }
 </style>
-<script data-kf-fresh>(function(){var B='20261222225613';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261222231954';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -113,6 +125,14 @@
   </header>
 
   <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <h2 id="tbtitle">Foreman leaderboard: tier goals</h2>
+    <p class="desc">Each shift a foreman ran is scored against that plant's 8-hour tier goals. Steffany: Tier 1 80 MT, Tier 2 104 MT, Tier 3 120 MT. Sea Biscuit: Tier 1 56 MT, Tier 2 72 MT, Tier 3 80 MT. Points: Tier 1 = 1, Tier 2 = 2, Tier 3 = 3. Ranked by average points per shift. Shifts that pressed 0 MT are not counted.</p>
+    <div class="seg" id="tbseg"></div>
+    <div class="tw" id="tierboard"></div>
+    <div class="legend"><span><i class="t1"></i>Tier 1</span><span><i class="t2"></i>Tier 2</span><span><i class="t3"></i>Tier 3</span><span><i style="background:var(--grid)"></i>Under Tier 1</span></div>
+  </section>
 
   <section class="card">
     <h2 id="mtitle">MT pressed by month</h2>
@@ -225,7 +245,7 @@ const isSched = (r) => r.plant === 2 || r.mt > 0 || ![0, 6].includes(D(r.date).g
 const axis = (v) => { const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); return {max: Math.ceil(v / step) * step, step}; };
 
 function render(data) {
-  const S = data.shifts.map((r) => ({date: r[0], plant: r[1], shift: r[2], mt: r[3], crew: r[4], products: r[9], note: r[10]}));
+  const S = data.shifts.map((r) => ({date: r[0], plant: r[1], shift: r[2], mt: r[3], crew: r[4], products: r[9], note: r[10], foreman: r[11] || ''}));
   const through = data.through;
   $('sub').textContent = `Production through ${nice(through)} from ${data.source || '2026 Plant Reports'} · sheds from the ${data.map} · built ${nice(data.built)}`;
   const inRange = (a, b) => S.filter((r) => r.date >= a && r.date <= b);
@@ -248,6 +268,43 @@ function render(data) {
     {c: cls(pace30 * 30.4, TARGET, TARGET * .85), lab: '30-day pace', val: `${fmt(pace30 * 30.4)} <small>MT/month</small>`, foot: `${fmt(pace30 * 30.4 / TARGET * 100)}% of the 6,000 MT target`},
     {c: cls(ran30 / last30.length, .85, .7), lab: 'Scheduled shifts that ran, 30 days', val: `${ran30} <small>of ${last30.length}</small>`, foot: `${fmt(ran30 / last30.length * 100)}% ran · ${last30.length - ran30} pressed 0 MT · Sea Biscuit weekends not counted`},
   ].map((k) => `<div class="kpi ${k.c}"><div class="lab">${k.lab}</div><div class="val">${k.val}</div><div class="foot">${k.foot}</div></div>`).join('');
+
+  // ---------- foreman tier-goal leaderboard ----------
+  {
+    const FOREMEN = ['Mason', 'Isaiah', 'Stephen', 'Sabrina', 'Alvin', 'Quentin'];
+    const TIERS = {2: [80, 104, 120], 1: [56, 72, 80]};
+    const MIN = 5;
+    const tierOf = (r) => TIERS[r.plant].filter((t) => r.mt >= t).length;
+    const periods = [['month', `${MON[cm - 1]}`, curMonth + '-01'], ['d30', 'Last 30 days', d30], ['d90', 'Last 90 days', d90], ['ytd', `${cy}`, `${cy}-01-01`]];
+    let cur = 'month';
+    const draw = () => {
+      const [, label, from] = periods.find((p) => p[0] === cur);
+      const rs = S.filter((r) => r.date >= from && r.date <= through && r.mt > 0 && FOREMEN.includes(r.foreman));
+      const rows = FOREMEN.map((f) => {
+        const mine = rs.filter((r) => r.foreman === f), t = [0, 0, 0, 0];
+        mine.forEach((r) => t[tierOf(r)]++);
+        const pts = t[1] + t[2] * 2 + t[3] * 3, n = mine.length;
+        return {f, n, t, pts, avg: n ? pts / n : 0, hit: n ? (n - t[0]) / n : 0, mt: n ? sum(mine) / n : 0,
+          plants: [...new Set(mine.map((r) => r.plant))].sort().reverse().map((p) => PLANT[p]).join(', ')};
+      });
+      const ranked = rows.filter((r) => r.n >= MIN).sort((a, b) => b.avg - a.avg || b.hit - a.hit || b.pts - a.pts);
+      const rest = rows.filter((r) => r.n < MIN).sort((a, b) => b.n - a.n);
+      let h = '<table class="board"><thead><tr><th>#</th><th>Foreman</th><th class="n">Shifts</th><th class="n">Hit Tier 1+</th><th class="n">Tier 2+</th><th class="n">Tier 3</th><th class="n">Points</th><th class="n">Avg pts</th><th class="n">MT / shift</th><th>Tier mix</th></tr></thead><tbody>';
+      const bar = (r) => r.n ? `<div class="tierbar">${[3, 2, 1].map((k) => `<i class="t${k}" style="width:${r.t[k] / r.n * 100}%"></i>`).join('')}</div>` : '';
+      ranked.forEach((r, i) => {
+        h += `<tr><td><span class="rk ${i < 3 ? 'g' + (i + 1) : ''}">${i + 1}</span></td><td><span class="who">${r.f}</span><br><span class="desc" style="font-size:12px">${r.plants}</span></td><td class="n">${r.n}</td><td class="n">${r.n - r.t[0]} <span class="pill ${r.hit >= .5 ? 'ok' : 'bad'}">${fmt(r.hit * 100)}%</span></td><td class="n">${r.t[2] + r.t[3]}</td><td class="n">${r.t[3]}</td><td class="n">${r.pts}</td><td class="n"><b>${fmt(r.avg, 2)}</b></td><td class="n">${fmt(r.mt, 1)}</td><td style="width:22%">${bar(r)}</td></tr>`;
+      });
+      rest.forEach((r) => {
+        h += `<tr class="unr"><td>–</td><td><span class="who">${r.f}</span></td><td class="n">${r.n}</td><td colspan="7">${r.n ? `Not ranked: fewer than ${MIN} shifts (${r.n - r.t[0]} hit Tier 1+)` : 'No shifts as foreman in this period'}</td></tr>`;
+      });
+      $('tierboard').innerHTML = h + '</tbody></table>';
+      $('tbtitle').textContent = ranked.length ? `Foreman leaderboard, ${label}: ${ranked[0].f} leads` : `Foreman leaderboard, ${label}`;
+      $('tbseg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === cur));
+    };
+    $('tbseg').innerHTML = periods.map(([k, l]) => `<button type="button" data-k="${k}">${l}</button>`).join('');
+    $('tbseg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { cur = b.dataset.k; draw(); } });
+    draw();
+  }
 
   // ---------- monthly stacked bars ----------
   {

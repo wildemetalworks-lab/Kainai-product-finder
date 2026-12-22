@@ -20,9 +20,9 @@ const out = outArg || path.join(__dirname, '..', 'dashboard', 'index.html');
 const fromPress = reportTxt.endsWith('.json');
 const rows = fromPress ? JSON.parse(fs.readFileSync(reportTxt, 'utf8')) : loadShifts({answer: fs.readFileSync(reportTxt, 'utf8')}).rows;
 const source = fromPress ? 'the Pressing Report' : '2026 Plant Reports';
-// Compact rows: [date, plant 1|2, 'D'|'N', mt, crew, hcut, fcut, bbmag, bbraw, products, note]
+// Compact rows: [date, plant 1|2, 'D'|'N', mt, crew, hcut, fcut, bbmag, bbraw, products, note, foreman]
 const shifts = rows.map((r) => [r.date, r.plant === 'Plant 1' ? 1 : 2, r.shift[0], r.mt, r.crew,
-  r.hcut_mt, r.fcut_mt, r.bbmag_mt, r.bbraw_mt, r.products, (r.note || '').replace(/\s{2,}/g, ' ').trim()]);
+  r.hcut_mt, r.fcut_mt, r.bbmag_mt, r.bbraw_mt, r.products, (r.note || '').replace(/\s{2,}/g, ' ').trim(), r.foreman || '']);
 const through = rows.filter((r) => r.mt > 0).map((r) => r.date).sort().at(-1);
 
 const finder = JSON.parse(fs.readFileSync(finderJson, 'utf8'));

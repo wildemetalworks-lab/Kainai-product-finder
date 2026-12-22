@@ -82,6 +82,16 @@
   details.chk { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
   details.chk summary { cursor: pointer; padding: 10px 0; font-weight: 700; font-size: 14px; }
   tr.ex td { color: var(--muted); }
+  /* leaderboard */
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 0 0 12px; }
+  .seg button { font: inherit; font-size: 13px; font-weight: 700; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { background: var(--kf-teal); color: #fff; }
+  .board td { vertical-align: middle; }
+  .rk { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 800; font-size: 13px; background: var(--grid); color: var(--fg); }
+  .rk.g1 { background: #e0a33a; color: #fff; } .rk.g2 { background: #9aa8a3; color: #fff; } .rk.g3 { background: #b07a4f; color: #fff; }
+  .who { font-weight: 800; font-size: 15px; }
+  .rbar { height: 10px; border-radius: 5px; background: var(--kf-teal); }
+  tr.unr td { color: var(--muted); }
   [hidden] { display: none !important; }
   .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
   .tabs button { font: inherit; font-size: 15px; font-weight: 800; padding: 10px 18px; border-radius: 999px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
@@ -94,7 +104,7 @@
   details.rp summary { cursor: pointer; padding: 12px 0; font-weight: 800; font-size: 15px; }
   td.wr { white-space: normal; min-width: 180px; }
 </style>
-<script data-kf-fresh>(function(){var B='20261222225613';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261222231954';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -121,6 +131,13 @@
     <h1>Maintenance</h1>
     <p class="sub" id="sub"></p>
   </header>
+
+  <section class="card">
+    <h2 id="rbtitle">Foreman leaderboard: repairs completed</h2>
+    <p class="desc">Both plants. Counts downtime entries in the Pressing Report where a foreman is named in "Reported By" and a repair was written down. Entries with no name, and staffing stops, are not counted. Ranked by repairs completed.</p>
+    <div class="seg" id="rbseg"></div>
+    <div class="tw" id="repboard"></div>
+  </section>
 
   <div class="tabs" id="tabs"></div>
 
@@ -220,6 +237,40 @@ function start(data) {
   $('tabs').innerHTML = Object.entries(D0.plants).map(([k, p]) => `<button type="button" data-k="${k}">${esc(p.long)}</button>`).join('');
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; plant = b.dataset.k; history.replaceState(null, '', '#' + plant); render(); });
   render();
+  board();
+}
+
+function board() {
+  const FOREMEN = ['Mason', 'Isaiah', 'Stephen', 'Sabrina', 'Alvin', 'Quentin'];
+  const L = (D0.foremen || []).map((r) => ({date: r[0], plant: r[1], f: r[2], fixed: r[3], mech: r[4], min: r[5]}));
+  const thr = D0.through, cm = thr.slice(0, 7), cy = thr.slice(0, 4);
+  const back = (n) => { const d = D(thr); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+  const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const periods = [['month', MONS[Number(cm.slice(5)) - 1], cm + '-01'], ['d30', 'Last 30 days', back(29)], ['d90', 'Last 90 days', back(89)], ['ytd', cy, cy + '-01-01']];
+  let cur = 'month';
+  const draw = () => {
+    const [, label, from] = periods.find((p) => p[0] === cur);
+    const rs = L.filter((r) => r.date >= from && r.date <= thr);
+    const rows = FOREMEN.map((f) => {
+      const m = rs.filter((r) => r.f === f), fx = m.filter((r) => r.fixed);
+      return {f, logged: m.length, fixed: fx.length, mech: fx.filter((r) => r.mech).length, min: fx.reduce((a, r) => a + r.min, 0),
+        open: m.length - fx.length, plants: [...new Set(m.map((r) => r.plant))].map((p) => p === 'new' ? 'Steffany' : 'Sea Biscuit').join(', ')};
+    });
+    const ranked = rows.filter((r) => r.fixed > 0).sort((a, b) => b.fixed - a.fixed || b.mech - a.mech || a.open - b.open);
+    const rest = rows.filter((r) => r.fixed === 0);
+    const max = ranked.length ? ranked[0].fixed : 1;
+    let h = '<table class="board"><thead><tr><th>#</th><th>Foreman</th><th class="n">Repairs completed</th><th class="n">Mechanical</th><th class="n">Downtime (min)</th><th class="n">Logged, no repair</th><th></th></tr></thead><tbody>';
+    ranked.forEach((r, i) => {
+      h += `<tr><td><span class="rk ${i < 3 ? 'g' + (i + 1) : ''}">${i + 1}</span></td><td><span class="who">${r.f}</span><br><span class="desc" style="font-size:12px">${r.plants}</span></td><td class="n"><b>${r.fixed}</b></td><td class="n">${r.mech}</td><td class="n">${fmt(r.min)}</td><td class="n">${r.open ? `<span class="pill bad">${r.open}</span>` : '0'}</td><td style="width:28%"><div class="rbar" style="width:${r.fixed / max * 100}%"></div></td></tr>`;
+    });
+    rest.forEach((r) => { h += `<tr class="unr"><td>–</td><td><span class="who">${r.f}</span></td><td colspan="5">${r.logged ? `${r.logged} logged, no repair written` : 'No named entries in this period'}</td></tr>`; });
+    $('repboard').innerHTML = h + '</tbody></table>';
+    $('rbtitle').textContent = ranked.length ? `Foreman leaderboard, ${label}: ${ranked[0].f} leads with ${ranked[0].fixed} repairs` : `Foreman leaderboard, ${label}`;
+    $('rbseg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === cur));
+  };
+  $('rbseg').innerHTML = periods.map(([k, l]) => `<button type="button" data-k="${k}">${l}</button>`).join('');
+  $('rbseg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { cur = b.dataset.k; draw(); } });
+  draw();
 }
 
 function render() {
