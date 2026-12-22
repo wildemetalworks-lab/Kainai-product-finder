@@ -112,8 +112,9 @@ def press_events(ws):
     return out
 
 
-# Same person written different ways in "Who Repaired" (John, Dec 22: plain "Randy" is Randy C).
-MECHANIC_ALIAS = {'Randy': 'Randy C'}
+# Same person written different ways in "Who Repaired". Empty for now: John (Dec 22) wants "Randy",
+# "Randy G" and "Randy C" kept as three separate names.
+MECHANIC_ALIAS = {}
 
 
 def repair_log(ws, plant):

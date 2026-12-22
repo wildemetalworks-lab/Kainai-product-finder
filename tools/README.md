@@ -49,4 +49,4 @@ Only the six crew foremen are ranked: Mason, Isaiah, Stephen, Sabrina, Alvin, Qu
   Sea Biscuit 56 / 72 / 80 MT. Points 1 / 2 / 3; ranked by average points per shift, minimum 5 shifts in the period.
 - Maintenance, "repairs completed" ranks the MECHANICS, not foremen (John, Dec 22): the "Who Repaired" column of the
   Pressing Report downtime tabs. "Rob/Justin" counts once for each. Rows with no name in Who Repaired are not counted.
-  Plain "Randy" is Randy C (MECHANIC_ALIAS in build_maintenance.py).
+  "Randy", "Randy G" and "Randy C" stay separate, as written (MECHANIC_ALIAS in build_maintenance.py is empty).
