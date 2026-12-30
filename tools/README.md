@@ -50,3 +50,15 @@ Only the six crew foremen are ranked: Mason, Isaiah, Stephen, Sabrina, Alvin, Qu
 - Maintenance, "repairs completed" ranks the MECHANICS, not foremen (John, Dec 22): the "Who Repaired" column of the
   Pressing Report downtime tabs. "Rob/Justin" counts once for each. Rows with no name in Who Repaired are not counted.
   "Randy", "Randy G" and "Randy C" stay separate, as written (MECHANIC_ALIAS in build_maintenance.py is empty).
+
+## Shift Numbers -> Plant Reports (Dec 29)
+- Hub page `lots/` (Shift Numbers, same password as the dashboard; build: `python3 tools/build_lots.py --password <pw>`).
+  Foremen enter, per lot: Ref #, Product ID, Format, and the four press-screen numbers (big bale count, finished bale
+  count, wrap block count, lot total weight kg). Optional: total press cycles, crew, notes.
+- The Apps Script (tools/apps-script/Code.gs, type 'lots') saves one row per lot in the "Shift Lots" tab of Kainai Reports.
+- `tools/plant_reports_write.py <YYYY Plant Reports.xlsm> lots.json out.xlsm` copies the newest submission for each
+  date + plant + shift into that shift's block on the day tab (E Ref, F Product, G Format, H blocks / I mags for Big Bale Mag,
+  K Big Bales, P Gen counter, Q SAW Kg, R STW Kg; S MT is the sheet's formula). Blocks already typed by hand are left alone.
+  The workbook lives in Dropbox /John Wilde/7.0 Kainai Forage Daily Production Report/ (id:4yTKdVbfsEAAAAAAAA5Tbw for 2026).
+  Upload with put_file + expected_rev only.
+- Runs after each shift: 5:05 pm (day) and 1:30 am (night), every day. John builds the Pressing Report from it in the morning.

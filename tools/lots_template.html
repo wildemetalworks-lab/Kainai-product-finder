@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#276b5f">
+<meta name="robots" content="noindex, nofollow">
+<title>Kainai Forage · Shift Numbers</title>
+<link rel="icon" href="../assets/logo.png">
+<style>
+  :root { --kf-teal: #276b5f; --kf-teal-dark: #1d5248; --kf-lime: #85c883; --amber: #e0a33a; --red: #b3412f;
+    --bg: #f2f6f4; --panel: #fff; --fg: #17241f; --muted: #5f6f69; --line: #dde6e2; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1614; --panel: #15221f; --fg: #eaf2ef; --muted: #93a6a0; --line: #243631; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 60px; display: flex; flex-direction: column; gap: 14px; }
+  .hero { position: relative; overflow: hidden; border-radius: 18px; padding: 18px 20px 20px; color: #fff; background: var(--kf-teal); box-shadow: 0 10px 30px rgba(29,82,72,.28); }
+  .hero::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--kf-lime); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; position: relative; z-index: 1; }
+  .top img { height: 54px; display: block; }
+  .top a { font-size: 13px; font-weight: 700; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.14); white-space: nowrap; }
+  h1 { font-size: 26px; margin: 12px 0 0; position: relative; z-index: 1; }
+  .sub { color: rgba(255,255,255,.85); font-size: 14px; margin: 4px 0 0; position: relative; z-index: 1; }
+  .switch { display: flex; gap: 8px; margin-top: 12px; position: relative; z-index: 1; flex-wrap: wrap; }
+  .switch a { font-size: 14px; font-weight: 800; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 2px solid rgba(255,255,255,.35); }
+  .switch a.on { background: #fff; color: var(--kf-teal); border-color: #fff; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .card h2 { font-size: 18px; margin: 0 0 2px; display: flex; align-items: center; gap: 10px; }
+  .card h2 .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--kf-teal); color: #fff; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .q { margin: 14px 0 6px; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .q:first-of-type { margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .chips.nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .chip { font: inherit; font-size: 16px; font-weight: 600; min-height: 46px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; text-align: left; line-height: 1.2; }
+  .nums .chip { text-align: center; padding: 8px 0; font-variant-numeric: tabular-nums; }
+  .chip.on { background: var(--kf-teal); border-color: var(--kf-teal); color: #fff; }
+  .chip.on::before { content: "✓ "; }
+  .nums .chip.on::before { content: ""; }
+  .group { font-size: 12px; font-weight: 800; color: var(--kf-teal); margin: 10px 0 6px; letter-spacing: .04em; text-transform: uppercase; }
+  input[type=date], input[type=text], textarea { font: inherit; font-size: 17px; width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--kf-teal); }
+  .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .names label { font-size: 13px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .total { font-size: 15px; font-weight: 700; margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(133,200,131,.2); display: inline-block; }
+  .btn { font: inherit; font-size: 18px; font-weight: 800; padding: 15px; border-radius: 14px; border: 0; background: var(--kf-teal); color: #fff; cursor: pointer; width: 100%; }
+  .btn.alt { background: var(--panel); color: var(--kf-teal); border: 2px solid var(--kf-teal); }
+  .btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .err { color: var(--red); font-weight: 700; font-size: 15px; min-height: 1.2em; }
+  .sum table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .sum td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .sum td:first-child { color: var(--muted); font-size: 13px; font-weight: 700; width: 34%; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .saved li { font-size: 14px; margin: 4px 0; }
+  [hidden] { display: none !important; }
+  @media print {
+    body { background: #fff; color: #000; } .hero, #form, .noprint, .toast { display: none !important; }
+    .card { border: 1px solid #999; } #done { display: block !important; }
+  }
+  .pin { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pin input { max-width: 180px; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+  .pin label { font-size: 14px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .warn { font-size: 13px; color: var(--muted); background: rgba(224,163,58,.14); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; font-weight: 600; margin-top: 6px; }
+  .check input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--kf-teal); }
+  /* lock screen */
+  .lock { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .lockbox { width: 100%; max-width: 380px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.12); }
+  .lockbox .top { background: var(--kf-teal); padding: 22px; text-align: center; border-bottom: 5px solid var(--kf-lime); }
+  .lockbox .top img { height: 70px; }
+  .lockbox form { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .lockbox h2 { margin: 0; font-size: 20px; }
+  .lockbox p { margin: 0; color: var(--muted); font-size: 14px; }
+  .lockbox input[type=password] { font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); width: 100%; }
+  .lockbox input[type=password]:focus { outline: none; border-color: var(--kf-teal); }
+  .lockbox label.rem { font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .lockbox button { font: inherit; font-size: 17px; font-weight: 700; padding: 13px; border-radius: 10px; border: 0; background: var(--kf-teal); color: #fff; cursor: pointer; }
+  .lockbox .err { color: var(--red); font-size: 14px; font-weight: 600; min-height: 1.2em; }
+  .lockbox .back { text-align: center; font-size: 14px; padding: 0 20px 18px; }
+  .lockbox .back a { color: var(--kf-teal); }
+  .lot { border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+  .lot h3 { margin: 0 0 8px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .lot h3 button { font: inherit; font-size: 13px; font-weight: 700; border: 0; background: none; color: var(--red); cursor: pointer; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid2 label, .names label { font-size: 13px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  input[type=number] { font: inherit; font-size: 20px; font-weight: 700; width: 100%; padding: 11px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--fg); font-variant-numeric: tabular-nums; }
+  input[type=number]:focus { outline: none; border-color: var(--kf-teal); }
+  .calc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .calc span { font-size: 14px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: rgba(133,200,131,.2); }
+  .calc span.bad { background: rgba(179,65,47,.14); color: var(--red); }
+  .screen { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .add { font: inherit; font-size: 16px; font-weight: 800; margin-top: 12px; width: 100%; padding: 12px; border-radius: 12px; border: 2px dashed var(--kf-teal); background: none; color: var(--kf-teal); cursor: pointer; }
+</style>
+<script data-kf-fresh>(function(){var B='20261230021731';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+</head>
+<body>
+<div class="lock" id="lock">
+  <div class="lockbox">
+    <div class="top"><img src="../assets/logo.png" alt="Kainai Forage"></div>
+    <form id="unlock">
+      <h2>Shift Numbers</h2>
+      <p>For crew foremen. Enter the password.</p>
+      <input type="password" id="pw" inputmode="numeric" autocomplete="current-password" placeholder="Password" required>
+      <label class="rem"><input type="checkbox" id="remember" checked> Remember on this device</label>
+      <div class="err" id="lerr"></div>
+      <button type="submit" id="ugo">Unlock</button>
+    </form>
+    <div class="back"><a href="../">← Back to Kainai hub</a></div>
+  </div>
+</div>
+<div class="wrap" id="app" hidden>
+  <header class="hero">
+    <div class="top"><img src="../assets/logo.png" alt="Kainai Forage"><a href="../">← Hub</a></div>
+    <h1>Shift Numbers</h1>
+    <p class="sub">Copy the numbers off the press screen at the end of your shift. They go into Plant Reports for you. Day shift by 4:45 pm, night shift by 1:15 am.</p>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <section class="card">
+      <h2><span class="n">1</span>Your shift</h2>
+      <div class="q">Plant</div>
+      <div class="chips" data-name="plant" data-one data-opts="Steffany|Sea Biscuit"></div>
+      <div class="q">Shift</div>
+      <div class="chips" data-name="shift" data-one data-opts="Day|Night"></div>
+      <div class="q">Date the shift started</div>
+      <input type="date" id="date" required>
+      <div class="q">Foreman</div>
+      <div class="chips" data-name="foreman" data-one data-opts="Mason|Isaiah|Stephen|Sabrina|Alvin|Quentin|Other"></div>
+      <div id="otherWrap" hidden style="margin-top:8px"><input type="text" id="other" placeholder="Foreman name"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>Lots pressed</h2>
+      <p class="hint">One box per product, the same as the press screen (current lot and previous lot). Up to 8.</p>
+      <div id="lots"></div>
+      <button type="button" class="add" id="addLot">+ Add another lot</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">3</span>Extras (optional)</h2>
+      <div class="names">
+        <label>Total number of cycles (bottom left of the press screen)<input type="number" id="cycles" inputmode="numeric" placeholder="e.g. 1901781"></label>
+      </div>
+      <div class="q">Crew on shift</div>
+      <input type="text" id="crew" placeholder="Names, separated by commas">
+      <div class="q">Notes</div>
+      <textarea id="notes" placeholder="Anything the office should know"></textarea>
+    </section>
+
+    <div class="err" id="err"></div>
+    <button class="btn" type="submit" id="go">Send shift numbers</button>
+  </form>
+
+  <section class="card sum" id="done" hidden>
+    <h2>Shift numbers</h2>
+    <p class="hint" id="sendNote"></p>
+    <div id="sum"></div>
+    <div class="btns noprint" style="margin-top:14px">
+      <button class="btn" type="button" id="fix">Fix a number and send again</button>
+      <button class="btn alt" type="button" id="retry" hidden>Try sending again</button>
+      <button class="btn alt" type="button" id="again">New shift</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// The Apps Script address is encrypted with the page password (AES-GCM, PBKDF2-SHA256); the script checks the same password.
+const BLOB = __BLOB__;
+let ENDPOINT = '', PW = '';
+const PWKEY = 'kf-lots-pw';
+const FORMATS = ['H/Cut (strap & wrap)', 'F/Cut (strap & wrap)', 'F/Cut (Bulk)', 'Big Bale Mag', 'Big Bale raw'];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+const num = (v) => { const n = parseFloat(String(v).replace(/,/g, '')); return isFinite(n) ? n : null; };
+
+function chips(g) { g.innerHTML = g.dataset.opts.split('|').map((o) => `<button type="button" class="chip" data-v="${esc(o)}">${esc(o)}</button>`).join(''); }
+document.querySelectorAll('.chips[data-opts]').forEach(chips);
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const g = c.parentElement; g.querySelectorAll('.chip').forEach((x) => x !== c && x.classList.remove('on')); c.classList.add('on');
+  if (g.dataset.name === 'foreman') $('otherWrap').hidden = c.dataset.v !== 'Other';
+  if (g.dataset.name === 'fmt') calc(g.closest('.lot'));
+});
+const pick = (name, root = document) => { const c = root.querySelector(`.chips[data-name="${name}"] .chip.on`); return c ? c.dataset.v : ''; };
+const setPick = (name, v, root = document) => root.querySelectorAll(`.chips[data-name="${name}"] .chip`).forEach((c) => c.classList.toggle('on', c.dataset.v === v));
+
+// Date: before 6 am it is still last night's shift.
+const now = new Date(), d0 = new Date(now - (now.getHours() < 6 ? 864e5 : 0));
+$('date').value = new Date(d0 - d0.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+setPick('shift', now.getHours() >= 15 || now.getHours() < 6 ? 'Night' : 'Day');
+
+function lotBox(v = {}) {
+  const n = $('lots').children.length + 1;
+  const el = document.createElement('div'); el.className = 'lot';
+  el.innerHTML = `<h3>Lot ${n}<button type="button" class="rm">Remove</button></h3>
+    <div class="grid2">
+      <label>Ref #<input type="text" data-k="ref" value="${esc(v.ref || '')}" placeholder="e.g. BTP-1801"></label>
+      <label>Product ID<input type="text" data-k="product" value="${esc(v.product || '')}" placeholder="e.g. D42-26-2"></label>
+    </div>
+    <div class="q">Format</div>
+    <div class="chips" data-name="fmt" data-opts="${esc(FORMATS.join('|'))}"></div>
+    <div class="q">From the press screen</div>
+    <div class="grid2">
+      <label>Big bale count<input type="number" inputmode="numeric" data-k="bigBales" value="${v.bigBales ?? ''}"></label>
+      <label>Finished bale count<input type="number" inputmode="numeric" data-k="finished" value="${v.finished ?? ''}"></label>
+      <label>Wrap block count<input type="number" inputmode="numeric" data-k="blocks" value="${v.blocks ?? ''}"></label>
+      <label>Lot total weight (kg)<input type="number" inputmode="decimal" data-k="kg" value="${v.kg ?? ''}"></label>
+    </div>
+    <div class="calc"></div>`;
+  $('lots').appendChild(el);
+  chips(el.querySelector('.chips'));
+  if (v.format) setPick('fmt', v.format, el);
+  el.querySelector('.rm').onclick = () => { if ($('lots').children.length > 1) { el.remove(); renum(); } };
+  el.addEventListener('input', () => calc(el));
+  calc(el); toggleAdd();
+}
+function renum() { [...$('lots').children].forEach((l, i) => l.querySelector('h3').firstChild.textContent = 'Lot ' + (i + 1)); toggleAdd(); }
+function toggleAdd() { $('addLot').hidden = $('lots').children.length >= 8; }
+function read(el) {
+  const g = (k) => el.querySelector(`[data-k="${k}"]`).value.trim();
+  return { ref: g('ref'), product: g('product'), format: pick('fmt', el), bigBales: num(g('bigBales')), finished: num(g('finished')), blocks: num(g('blocks')), kg: num(g('kg')) };
+}
+function calc(el) {
+  const v = read(el), out = [];
+  if (v.kg && v.finished) {
+    const avg = v.kg / v.finished;
+    out.push(`<span class="${avg < 25 || avg > 90 ? 'bad' : ''}">${avg.toFixed(1)} kg per bale${avg < 25 || avg > 90 ? ' · check the numbers' : ''}</span>`);
+  }
+  if (v.kg) out.push(`<span>${(v.kg / 1000).toFixed(3)} MT</span>`);
+  el.querySelector('.calc').innerHTML = out.join('');
+}
+$('addLot').onclick = () => { const prev = [...$('lots').children].pop(); lotBox(prev ? { format: pick('fmt', prev) } : {}); };
+
+// Remember the foreman, plant and the last lot's ref / product / format on this phone.
+const mem = JSON.parse(ls.get('kf-lots-last') || '{}');
+if (mem.plant) setPick('plant', mem.plant);
+if (mem.foreman) { setPick('foreman', mem.foreman); if (mem.foreman === 'Other') { $('otherWrap').hidden = false; $('other').value = mem.other || ''; } }
+if (mem.crew) $('crew').value = mem.crew;
+lotBox(mem.lot ? { ref: mem.lot.ref, product: mem.lot.product, format: mem.lot.format } : {});
+
+let last = null;
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const foreman = pick('foreman') === 'Other' ? $('other').value.trim() : pick('foreman');
+  const lots = [...$('lots').children].map(read).filter((l) => l.product || l.ref || l.kg || l.finished || l.bigBales || l.blocks);
+  const s = { date: $('date').value, plant: pick('plant'), shift: pick('shift'), foreman, cycles: num($('cycles').value),
+    crew: $('crew').value.trim(), notes: $('notes').value.trim() };
+  const missing = [!s.plant && 'plant', !s.shift && 'shift', !s.date && 'date', !foreman && 'foreman', !lots.length && 'at least one lot'].filter(Boolean);
+  lots.forEach((l, i) => {
+    const m = [!l.product && 'product ID', !l.format && 'format', l.finished == null && 'finished bale count', l.kg == null && 'lot total weight'].filter(Boolean);
+    if (m.length) missing.push(`lot ${i + 1}: ${m.join(', ')}`);
+  });
+  if (missing.length) { $('err').textContent = 'Still needed: ' + missing.join('; ') + '.'; return; }
+  $('err').textContent = '';
+  ls.set('kf-lots-last', JSON.stringify({ plant: s.plant, foreman: pick('foreman'), other: $('other').value.trim(), crew: s.crew, lot: lots[lots.length - 1] }));
+  last = { shift: s, lots, id: (last && last.key === s.date + s.plant + s.shift) ? last.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6), key: s.date + s.plant + s.shift };
+  await send(last);
+});
+
+async function send(p) {
+  $('go').disabled = true; $('go').textContent = 'Sending…';
+  const body = JSON.stringify({ type: 'lots', pin: PW, id: p.id, shift: p.shift, lots: p.lots });
+  let ok = false, msg = '';
+  try {
+    const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body });
+    const j = await res.json(); ok = !!j.ok; msg = j.error || '';
+  } catch (err) {
+    try { await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body }); ok = true; msg = 'unconfirmed'; }
+    catch (e2) { ok = false; msg = 'offline'; }
+  }
+  $('go').disabled = false; $('go').textContent = 'Send shift numbers';
+  if (!ok && msg === 'PIN') { $('err').textContent = 'The office did not accept the password. Tell the production manager.'; return; }
+  if (!ok && msg !== 'offline') { $('err').textContent = 'Not sent: ' + msg; return; }
+  const s = p.shift, totKg = p.lots.reduce((a, l) => a + (l.kg || 0), 0);
+  let h = `<table><tr><td>Shift</td><td>${esc(s.plant)} · ${esc(s.shift)} · ${esc(s.date)}</td></tr><tr><td>Foreman</td><td>${esc(s.foreman)}</td></tr>`;
+  p.lots.forEach((l, i) => { h += `<tr><td>Lot ${i + 1}</td><td><b>${esc(l.product)}</b> ${esc(l.ref)} · ${esc(l.format)}<br>Big bales ${l.bigBales ?? '–'} · Finished ${l.finished} · Wrap blocks ${l.blocks ?? '–'} · ${l.kg} kg</td></tr>`; });
+  h += `<tr><td>Total</td><td><b>${(totKg / 1000).toFixed(3)} MT</b></td></tr>`;
+  if (s.cycles) h += `<tr><td>Press cycles</td><td>${s.cycles.toLocaleString()}</td></tr>`;
+  $('sum').innerHTML = h + '</table>';
+  $('sendNote').textContent = msg === 'offline' ? 'Not sent: no connection. Press "Try sending again" when you have signal.'
+    : '✓ Sent. It goes into Plant Reports after the shift (about 5 pm for days, 1:30 am for nights). Sending again for the same shift replaces these numbers.';
+  $('retry').hidden = msg !== 'offline';
+  $('form').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
+}
+$('retry').onclick = async () => { if (last) await send(last); };
+$('fix').onclick = () => { $('form').hidden = false; $('done').hidden = true; window.scrollTo(0, 0); };
+$('again').onclick = () => { location.href = location.pathname; };
+
+const b64 = (x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0));
+async function decrypt(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(BLOB.salt), iterations: BLOB.iter, hash: 'SHA-256'},
+    base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(BLOB.iv)}, key, b64(BLOB.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function tryUnlock(pw, remember, quiet) {
+  $('ugo').disabled = true; $('ugo').textContent = 'Unlocking…'; $('lerr').textContent = '';
+  try {
+    const data = await decrypt(pw);
+    ENDPOINT = data.endpoint; PW = pw;
+    if (remember) ls.set(PWKEY, pw);
+    $('lock').hidden = true; $('app').hidden = false;
+  } catch (e) {
+    if (!quiet) { ls.set(PWKEY, null); $('lerr').textContent = window.crypto && crypto.subtle ? 'Wrong password. Try again.' : 'This browser cannot unlock the page. Open it over https in Chrome, Safari or Edge.'; }
+  }
+  $('ugo').disabled = false; $('ugo').textContent = 'Unlock';
+}
+$('unlock').addEventListener('submit', (e) => { e.preventDefault(); tryUnlock($('pw').value, $('remember').checked); });
+(async () => {
+  const saved = ls.get(PWKEY) || ls.get('kf-dash-pw') || ls.get('kf-att-pw');
+  if (saved) await tryUnlock(saved, true, true);
+})();
+</script>
+</body>
+</html>

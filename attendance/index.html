@@ -82,7 +82,7 @@
   .lockbox .back { text-align: center; font-size: 14px; padding: 0 20px 18px; }
   .lockbox .back a { color: var(--kf-teal); }
 </style>
-<script data-kf-fresh>(function(){var B='20261217150545';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261230021731';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -165,7 +165,7 @@
 <script>
 // The address of the Apps Script that emails HR is encrypted with the page password (AES-GCM, PBKDF2-SHA256).
 // The script checks the same password (script property ATTENDANCE_PIN) before sending anything.
-const BLOB = {"v": 1, "iter": 310000, "salt": "SWq/vw4Tl9pfqFgyG2NFIA==", "iv": "vBqjMRbvtZACwTYH", "ct": "I4O5uZR/crraLVN2m4TvHrDavUU1aV161kgaSP+KEiotJ6pYfbb13sxv2LdBjnce5WPzWdV3S9xGLpcKigC/l2XAR6ky/FdmQH+hg7VAlXO5fKbMhTGen/q6XN6XluaBQfp/J7WTP/yzo05i7I7h8G22nxcCzRGRDxr5NB6Ag+B4s+FjlOTO9naIuLqp1hcSPAc="};
+const BLOB = {"v": 1, "iter": 310000, "salt": "ctZBwyk7DHLif6hqMJUZUg==", "iv": "8qgtZq1XZWSfMJXS", "ct": "4fpzrxnwjnulFAf+J3DAYEU0v9RTRtgfyGtgrMxWvWEQYTja2tVsh6mSsEXGv7i0F4UYk3LMBmH5SNgYqYN2F4pXsjxZW2qIULwcC9sjv5eSeg2wxUMQxRgCRTKCbvCBZgt/4vG2uVqdoguIQoxJEvad3spSZ+aV5M0qB/kF08MI+EgBkealAzKknolS7gFb0GY="};
 let ENDPOINT = '', PW = '';
 const PWKEY = 'kf-att-pw';
 const $ = (id) => document.getElementById(id);

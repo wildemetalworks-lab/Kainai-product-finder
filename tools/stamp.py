@@ -12,8 +12,8 @@ build = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%d%H%M%S')
 SNIP = ("<script data-kf-fresh>(function(){var B='%s';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'})"
         ".then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;"
         "u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>")
-pages = ['index.html', 'finder/index.html', 'checklist/index.html', 'dashboard/index.html', 'maintenance/index.html', 'events/index.html',
-         'tools/template.html', 'tools/dashboard_template.html', 'tools/maintenance_template.html']
+pages = ['index.html', 'finder/index.html', 'checklist/index.html', 'dashboard/index.html', 'maintenance/index.html', 'events/index.html', 'attendance/index.html', 'lots/index.html',
+         'tools/template.html', 'tools/dashboard_template.html', 'tools/maintenance_template.html', 'tools/attendance_template.html', 'tools/lots_template.html']
 for p in pages:
     f = os.path.join(root, p)
     if not os.path.exists(f):

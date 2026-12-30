@@ -1,6 +1,7 @@
 /**
  * Kainai Forage reports: receives Daily Equipment Checks and Downtime Event Reports
  * from the Operations Hub, saves each one as a row in this Google Sheet, and emails it.
+ * Shift Numbers (foremen; same password, ATTENDANCE_PIN) are saved one row per lot in the "Shift Lots" tab; Claude copies them into Plant Reports after each shift.
  * Attendance Reports (supervisors only; page password checked against script property ATTENDANCE_PIN) are emailed to HR_EMAIL and not stored.
  *
  * Set up once, signed in as wildemetalworks@gmail.com:
@@ -39,14 +40,17 @@ const TABS = {
   // First 11 columns match the Data tabs of the KPI Dashboard workbook (Year to Repair).
   event: ['Year', 'Month', 'Day', 'Time of Down Event', 'Day/Night', 'Shift Length (Hours)', 'Minutes Down', 'Area', 'Planned/Unplanned',
           'Description of Failure', 'Repair', 'Type', 'OEM issue', 'Fixed?', 'Reported by', 'Repaired by', 'Supervisor', 'Submitted'],
+  lots: ['Submitted', 'Submission ID', 'Date', 'Plant', 'Shift', 'Foreman', 'Lot', 'Ref #', 'Product ID', 'Format', 'Big Bales', 'Finished Bales',
+         'Wrap Blocks', 'Lot Weight Kg', 'Avg Kg', 'MT', 'Press Cycles', 'Crew', 'Notes'],
 };
-const TAB_NAMES = { checks: 'Daily Checks', items: 'Check Items', new: 'Downtime - Steffany', old: 'Downtime - Sea Biscuit', log: 'Log' };
+const TAB_NAMES = { checks: 'Daily Checks', items: 'Check Items', new: 'Downtime - Steffany', old: 'Downtime - Sea Biscuit', lots: 'Shift Lots', log: 'Log' };
 
 function setup() {
   tab_(TAB_NAMES.checks, TABS.checks);
   tab_(TAB_NAMES.items, TABS.items);
   tab_(TAB_NAMES.new, TABS.event);
   tab_(TAB_NAMES.old, TABS.event);
+  tab_(TAB_NAMES.lots, TABS.lots);
   const first = SpreadsheetApp.getActive().getSheetByName('Sheet1');
   if (first && first.getLastRow() === 0 && SpreadsheetApp.getActive().getSheets().length > 1) SpreadsheetApp.getActive().deleteSheet(first);
   MailApp.sendEmail(EMAIL_TO, 'Kainai Reports: setup done', 'This sheet is ready to receive daily checks and downtime event reports:\n' + SpreadsheetApp.getActive().getUrl());
@@ -58,6 +62,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.type === 'attendance') return json_(sendAttendance_(d));
+    if (d.type === 'lots') return json_(saveLots_(d));
     if (d.type === 'event') saveEvent_(d); else saveCheck_(d);
     return json_({ ok: true });
   } catch (err) {
@@ -86,6 +91,25 @@ function sendAttendance_(d) {
   MailApp.sendEmail({ to: HR_EMAIL, subject: 'Attendance: ' + (r.emp || '?') + ' · ' + (r.situation || '') + ' · ' + (r.date || '') + (r.protectedReason ? ' · HR follow-up' : ''),
     body: text, htmlBody: html, name: 'Kainai Operations Hub' });
   return { ok: true };
+}
+
+// Shift Numbers from foremen: one row per lot. Sending again for the same shift adds new rows with the same
+// Submission ID; the newest rows for a date + plant + shift are the ones copied into Plant Reports.
+function saveLots_(d) {
+  const pin = String(props_().getProperty('ATTENDANCE_PIN') || '');
+  if (!pin) return { ok: false, error: 'The hub password has not been set up yet (script property ATTENDANCE_PIN).' };
+  if (String(d.pin || '') !== pin) return { ok: false, error: 'PIN' };
+  const s = d.shift || {}, lots = (d.lots || []).slice(0, 8);
+  if (!s.date || !s.plant || !s.shift || !lots.length) return { ok: false, error: 'Missing shift details or lots.' };
+  const now = new Date(), n = function (v) { return v === null || v === undefined || v === '' ? '' : Number(v); };
+  const rows = lots.map(function (l, i) {
+    const kg = n(l.kg), fin = n(l.finished);
+    return [now, String(d.id || ''), s.date, s.plant, s.shift, s.foreman || '', i + 1, l.ref || '', l.product || '', l.format || '',
+      n(l.bigBales), fin, n(l.blocks), kg, kg && fin ? Math.round(kg / fin * 10) / 10 : '', kg ? Math.round(kg) / 1000 : '', n(s.cycles), s.crew || '', s.notes || ''];
+  });
+  const t = tab_(TAB_NAMES.lots, TABS.lots);
+  t.getRange(t.getLastRow() + 1, 1, rows.length, TABS.lots.length).setValues(rows);
+  return { ok: true, rows: rows.length };
 }
 
 function doGet() { return json_({ ok: true, service: 'Kainai Reports' }); }
