@@ -94,7 +94,7 @@
   .screen { font-size: 12px; color: var(--muted); font-weight: 600; }
   .add { font: inherit; font-size: 16px; font-weight: 800; margin-top: 12px; width: 100%; padding: 12px; border-radius: 12px; border: 2px dashed var(--kf-teal); background: none; color: var(--kf-teal); cursor: pointer; }
 </style>
-<script data-kf-fresh>(function(){var B='20261231015056';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261231021742';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -168,7 +168,7 @@
 <div class="toast" id="toast"></div>
 <script>
 // The Apps Script address is encrypted with the page password (AES-GCM, PBKDF2-SHA256); the script checks the same password.
-const BLOB = {"v": 1, "iter": 310000, "salt": "80MYRVreB4sRmpSsanidnA==", "iv": "8mIOeX+CIyiQnd20", "ct": "AIWi3NsLeHhGayLvFWOHF9VR6jNHL/Ze88RNEmUrvfjTRILTpIMHFWjFSIiz9qBe4Bc9oeK8RqdvLgixYaY+2f3t5sZRwUPJof8F4Md+eQEqZdZFYS6WDb0/twxZMMe7yP/crRmZrNvZ3ZcfjkLXkGOH+9Ji8EfSPfz/triFjGTRxilYSDM0hjxZM6jDq8aBckI="};
+const BLOB = {"v": 1, "iter": 310000, "salt": "qx/5v/O3PYftEgud5QAw3A==", "iv": "nkwcy/sNoFnKF8WI", "ct": "ejVhBMxCLNdVncpTAbXC47oVA8B0tuSgWsT+Xw4Mq+tnOxtRkCpohecI0S3qGJeHkxfQhkbdCJogQ3ehLLkGs+LM4yMkkWAsZ2RFk16sZfwPYw7ZAbFKmNhh52UO7sRINC4jTDiDPYhTre/UtlR0WMY08+2Jll+sEd6FBYCcH9Nlnl4EIAfc4RDPSx8vwMGSZsc="};
 let ENDPOINT = '', PW = '';
 const PWKEY = 'kf-lots-pw';
 const FORMATS = ['H/Cut (strap & wrap)', 'F/Cut (strap & wrap)', 'F/Cut (Bulk)', 'Big Bale Mag', 'Big Bale raw'];
@@ -206,7 +206,7 @@ function lotBox(v = {}) {
     <div class="q">From the press screen</div>
     <div class="grid2">
       <label>Big bale count<input type="number" inputmode="numeric" data-k="bigBales" value="${v.bigBales ?? ''}"></label>
-      <label>Finished bale count<input type="number" inputmode="numeric" data-k="finished" value="${v.finished ?? ''}"></label>
+      <label>Finished bale count / general counter<input type="number" inputmode="numeric" data-k="finished" value="${v.finished ?? ''}"></label>
       <label>Wrap block count<input type="number" inputmode="numeric" data-k="blocks" value="${v.blocks ?? ''}"></label>
       <label>Lot total weight (kg)<input type="number" inputmode="decimal" data-k="kg" value="${v.kg ?? ''}"></label>
     </div>
@@ -251,7 +251,7 @@ $('form').addEventListener('submit', async (e) => {
     crew: $('crew').value.trim(), notes: $('notes').value.trim() };
   const missing = [!s.plant && 'plant', !s.shift && 'shift', !s.date && 'date', !foreman && 'foreman', !lots.length && 'at least one lot'].filter(Boolean);
   lots.forEach((l, i) => {
-    const m = [!l.product && 'product ID', !l.format && 'format', l.finished == null && 'finished bale count', l.kg == null && 'lot total weight'].filter(Boolean);
+    const m = [!l.product && 'product ID', !l.format && 'format', l.finished == null && 'finished bale count / general counter', l.kg == null && 'lot total weight'].filter(Boolean);
     if (m.length) missing.push(`lot ${i + 1}: ${m.join(', ')}`);
   });
   if (missing.length) { $('err').textContent = 'Still needed: ' + missing.join('; ') + '.'; return; }
@@ -279,7 +279,7 @@ async function send(p) {
   if (!ok && msg !== 'offline') { $('err').textContent = 'Not sent: ' + msg; return; }
   const s = p.shift, totKg = p.lots.reduce((a, l) => a + (l.kg || 0), 0);
   let h = `<table><tr><td>Shift</td><td>${esc(s.plant)} · ${esc(s.shift)} · ${esc(s.date)}</td></tr><tr><td>Foreman</td><td>${esc(s.foreman)}</td></tr>`;
-  p.lots.forEach((l, i) => { h += `<tr><td>Lot ${i + 1}</td><td><b>${esc(l.product)}</b> ${esc(l.ref)} · ${esc(l.format)}<br>Big bales ${l.bigBales ?? '–'} · Finished ${l.finished} · Wrap blocks ${l.blocks ?? '–'} · ${l.kg} kg</td></tr>`; });
+  p.lots.forEach((l, i) => { h += `<tr><td>Lot ${i + 1}</td><td><b>${esc(l.product)}</b> ${esc(l.ref)} · ${esc(l.format)}<br>Big bales ${l.bigBales ?? '–'} · Finished / general counter ${l.finished} · Wrap blocks ${l.blocks ?? '–'} · ${l.kg} kg</td></tr>`; });
   h += `<tr><td>Total</td><td><b>${(totKg / 1000).toFixed(3)} MT</b></td></tr>`;
   if (s.cycles) h += `<tr><td>Press cycles</td><td>${s.cycles.toLocaleString()}</td></tr>`;
   $('sum').innerHTML = h + '</table>';
