@@ -94,7 +94,7 @@
   .screen { font-size: 12px; color: var(--muted); font-weight: 600; }
   .add { font: inherit; font-size: 16px; font-weight: 800; margin-top: 12px; width: 100%; padding: 12px; border-radius: 12px; border: 2px dashed var(--kf-teal); background: none; color: var(--kf-teal); cursor: pointer; }
 </style>
-<script data-kf-fresh>(function(){var B='20261231021742';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261231022143';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -239,8 +239,19 @@ $('addLot').onclick = () => { const prev = [...$('lots').children].pop(); lotBox
 const mem = JSON.parse(ls.get('kf-lots-last') || '{}');
 if (mem.plant) setPick('plant', mem.plant);
 if (mem.foreman) { setPick('foreman', mem.foreman); if (mem.foreman === 'Other') { $('otherWrap').hidden = false; $('other').value = mem.other || ''; } }
-if (mem.crew) $('crew').value = mem.crew;
-lotBox(mem.lot ? { ref: mem.lot.ref, product: mem.lot.product, format: mem.lot.format } : {});
+lotBox({});
+
+// After a send the form is cleared (plant and foreman stay); "Fix a number" puts the sent numbers back.
+function clearForm() {
+  $('lots').innerHTML = ''; lotBox({});
+  ['cycles', 'crew', 'notes'].forEach((id) => $(id).value = '');
+  $('err').textContent = '';
+}
+function restore(p) {
+  $('lots').innerHTML = ''; p.lots.forEach((l) => lotBox(l));
+  $('cycles').value = p.shift.cycles ?? ''; $('crew').value = p.shift.crew || ''; $('notes').value = p.shift.notes || '';
+  $('date').value = p.shift.date; setPick('plant', p.shift.plant); setPick('shift', p.shift.shift);
+}
 
 let last = null;
 $('form').addEventListener('submit', async (e) => {
@@ -256,7 +267,7 @@ $('form').addEventListener('submit', async (e) => {
   });
   if (missing.length) { $('err').textContent = 'Still needed: ' + missing.join('; ') + '.'; return; }
   $('err').textContent = '';
-  ls.set('kf-lots-last', JSON.stringify({ plant: s.plant, foreman: pick('foreman'), other: $('other').value.trim(), crew: s.crew, lot: lots[lots.length - 1] }));
+  ls.set('kf-lots-last', JSON.stringify({ plant: s.plant, foreman: pick('foreman'), other: $('other').value.trim() }));
   last = { shift: s, lots, id: (last && last.key === s.date + s.plant + s.shift) ? last.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6), key: s.date + s.plant + s.shift };
   await send(last);
 });
@@ -286,11 +297,12 @@ async function send(p) {
   $('sendNote').textContent = msg === 'offline' ? 'Not sent: no connection. Press "Try sending again" when you have signal.'
     : '✓ Sent. It goes into Plant Reports after the shift (about 5 pm for days, 1:30 am for nights). Sending again for the same shift replaces these numbers.';
   $('retry').hidden = msg !== 'offline';
+  if (msg !== 'offline') clearForm();
   $('form').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
 }
 $('retry').onclick = async () => { if (last) await send(last); };
-$('fix').onclick = () => { $('form').hidden = false; $('done').hidden = true; window.scrollTo(0, 0); };
-$('again').onclick = () => { location.href = location.pathname; };
+$('fix').onclick = () => { if (last) restore(last); $('form').hidden = false; $('done').hidden = true; window.scrollTo(0, 0); };
+$('again').onclick = () => { last = null; clearForm(); $('form').hidden = false; $('done').hidden = true; window.scrollTo(0, 0); };
 
 const b64 = (x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0));
 async function decrypt(pw) {
