@@ -1,7 +1,7 @@
 /**
  * Kainai Forage reports: receives Daily Equipment Checks and Downtime Event Reports
  * from the Operations Hub, saves each one as a row in this Google Sheet, and emails it.
- * Shift Numbers (foremen; same password, ATTENDANCE_PIN) are saved one row per lot in the "Shift Lots" tab; Claude copies them into Plant Reports after each shift.
+ * Shift Numbers (foremen; no password) are saved one row per lot in the "Shift Lots" tab; Claude copies them into Plant Reports after each shift.
  * Attendance Reports (supervisors only; page password checked against script property ATTENDANCE_PIN) are emailed to HR_EMAIL and not stored.
  *
  * Set up once, signed in as wildemetalworks@gmail.com:
@@ -96,9 +96,6 @@ function sendAttendance_(d) {
 // Shift Numbers from foremen: one row per lot. Sending again for the same shift adds new rows with the same
 // Submission ID; the newest rows for a date + plant + shift are the ones copied into Plant Reports.
 function saveLots_(d) {
-  const pin = String(props_().getProperty('ATTENDANCE_PIN') || '');
-  if (!pin) return { ok: false, error: 'The hub password has not been set up yet (script property ATTENDANCE_PIN).' };
-  if (String(d.pin || '') !== pin) return { ok: false, error: 'PIN' };
   const s = d.shift || {}, lots = (d.lots || []).slice(0, 8);
   if (!s.date || !s.plant || !s.shift || !lots.length) return { ok: false, error: 'Missing shift details or lots.' };
   const now = new Date(), n = function (v) { return v === null || v === undefined || v === '' ? '' : Number(v); };

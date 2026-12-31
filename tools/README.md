@@ -52,7 +52,7 @@ Only the six crew foremen are ranked: Mason, Isaiah, Stephen, Sabrina, Alvin, Qu
   "Randy", "Randy G" and "Randy C" stay separate, as written (MECHANIC_ALIAS in build_maintenance.py is empty).
 
 ## Shift Numbers -> Plant Reports (Dec 29)
-- Hub page `lots/` (Shift Numbers, same password as the dashboard; build: `python3 tools/build_lots.py --password <pw>`).
+- Hub page `lots/` (Shift Numbers, no password; build: `python3 tools/build_lots.py`).
   Foremen enter, per lot: Ref #, Product ID, Format, and the four press-screen numbers (big bale count, finished bale
   count, wrap block count, lot total weight kg). Optional: total press cycles, crew, notes.
 - The Apps Script (tools/apps-script/Code.gs, type 'lots') saves one row per lot in the "Shift Lots" tab of Kainai Reports.
