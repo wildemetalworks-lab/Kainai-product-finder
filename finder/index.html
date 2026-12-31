@@ -106,7 +106,7 @@
   }
   .hublink { position: relative; z-index: 1; font-size: 13px; font-weight: 700; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.14); white-space: nowrap; }
 </style>
-<script data-kf-fresh>(function(){var B='20261231023318';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261231023513';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="wrap">
@@ -116,12 +116,12 @@
       <a class="hublink" href="../">← Hub</a>
     </div>
     <h1>Product Finder</h1>
-    <p class="sub">Type a lot number to get its shed, bay, and whether anything is in front of it.</p>
+    <p class="sub">Type a pivot number to get its shed, bay, and whether anything is in front of it.</p>
     <p class="meta" id="meta"></p>
   </header>
 
   <div class="search">
-    <label for="q">Find a lot</label>
+    <label for="q">Find a pivot</label>
     <div class="field">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
       <input id="q" type="search" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="H31-26-1, C13, Groten…">
@@ -134,13 +134,13 @@
   <section class="results" id="results" aria-live="polite"></section>
 
   <details class="panel" id="index">
-    <summary>Printable lot index (A–Z)</summary>
+    <summary>Printable pivot index (A–Z)</summary>
     <p class="note screen-only">Print a fresh copy whenever the shed map is updated.</p>
-    <button type="button" class="print-btn screen-only" id="print">Print the lot index</button>
-    <p class="note print-only">Find your lot, go to the shed and bay. Positions count from the wall (1) to the runway, or to the open east side in Sheds 2 and 11. "Behind" lists the lots that must be moved first. If it isn't where this says, tell your foreman.</p>
+    <button type="button" class="print-btn screen-only" id="print">Print the pivot index</button>
+    <p class="note print-only">Find your pivot, go to the shed and bay. Positions count from the wall (1) to the runway, or to the open east side in Sheds 2 and 11. "Behind" lists the pivots that must be moved first. If it isn't where this says, tell your foreman.</p>
     <p class="note" id="index-meta"></p>
     <div class="tw"><table>
-      <thead><tr><th>Lot</th><th>Shed</th><th class="n">Bay</th><th class="n">Positions</th><th>Rows</th><th class="n">Bales</th><th>Access</th><th>Check</th></tr></thead>
+      <thead><tr><th>Pivot</th><th>Shed</th><th class="n">Bay</th><th class="n">Positions</th><th>Rows</th><th class="n">Bales</th><th>Access</th><th>Check</th></tr></thead>
       <tbody id="index-body"></tbody>
     </table></div>
   </details>
@@ -150,8 +150,8 @@
     <ul>
       <li>Locations come from the KFLP shed maps workbook kept by the shed coordinator. The date at the top shows which map this copy was made from.</li>
       <li>Bay is the bay number on the shed map. Positions count along the bay from the outside wall (1) to the runway (the highest number), as on the map's ruler.</li>
-      <li>“Behind … Shuffle needed” means those lots sit between this one and the runway in the same row of the bay and have to be moved first. “At the runway face” or “Nothing in front of it” means it can be pulled straight away.</li>
-      <li>Each bay is 3 rows wide. If a lot only fills some of them, the card says which (top, middle or bottom row as drawn on the map).</li>
+      <li>“Behind … Shuffle needed” means those pivots sit between this one and the runway in the same row of the bay and have to be moved first. “At the runway face” or “Nothing in front of it” means it can be pulled straight away.</li>
+      <li>Each bay is 3 rows wide. If a pivot only fills some of them, the card says which (top, middle or bottom row as drawn on the map).</li>
       <li>Sheds 2 and 11 are open on the east side, so their front is the highest position number (the east end on the map). The hoop sheds open at both the north and south ends, so the finder picks whichever end has less in the way.</li>
       <li>Bale counts are the numbers in brackets on the map. A count marked R is written that way on the map.</li>
       <li>If the map is wrong, this is wrong too. Tell your foreman so the shed map gets fixed.</li>
@@ -236,9 +236,9 @@
     var box = $('results'), raw = $('q').value.trim(), q = norm(raw);
     $('clear').hidden = !raw;
     box.innerHTML = '';
-    if (!q) { box.appendChild(el('p', 'hint', 'Start typing a lot number — even part of one, like “H31” or “C13-26-2”.')); return; }
+    if (!q) { box.appendChild(el('p', 'hint', 'Start typing a pivot number — even part of one, like “H31” or “C13-26-2”.')); return; }
     var hits = rows.filter(function (r) { return norm(r.lot).indexOf(q) >= 0 || (r.note && norm(r.note).indexOf(q) >= 0); });
-    if (!hits.length) { box.appendChild(el('p', 'hint', 'Nothing on the shed map matches “' + raw + '”. Check the lot number, or it may not be on the map yet. Ask your foreman.')); return; }
+    if (!hits.length) { box.appendChild(el('p', 'hint', 'Nothing on the shed map matches “' + raw + '”. Check the pivot number, or it may not be on the map yet. Ask your foreman.')); return; }
     var groups = {}, order = [];
     hits.forEach(function (h) { if (!groups[h.lot]) { groups[h.lot] = []; order.push(h.lot); } groups[h.lot].push(h); });
     order.sort(function (a, b) { return (norm(a) === q ? -1 : norm(b) === q ? 1 : 0) || (a < b ? -1 : 1); });
@@ -252,7 +252,7 @@
       list.forEach(function (p) { wrap.appendChild(card(p)); shown++; });
       box.appendChild(wrap);
     }
-    if (hits.length > shown) box.appendChild(el('p', 'hint', 'Showing the first ' + shown + ' of ' + hits.length + ' matches. Type more of the lot number to narrow it down.'));
+    if (hits.length > shown) box.appendChild(el('p', 'hint', 'Showing the first ' + shown + ' of ' + hits.length + ' matches. Type more of the pivot number to narrow it down.'));
   }
 
   function buildIndex() {

@@ -94,7 +94,7 @@
   .screen { font-size: 12px; color: var(--muted); font-weight: 600; }
   .add { font: inherit; font-size: 16px; font-weight: 800; margin-top: 12px; width: 100%; padding: 12px; border-radius: 12px; border: 2px dashed var(--kf-teal); background: none; color: var(--kf-teal); cursor: pointer; }
 </style>
-<script data-kf-fresh>(function(){var B='20261231023318';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261231023513';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -133,10 +133,10 @@
     </section>
 
     <section class="card">
-      <h2><span class="n">2</span>Lots pressed</h2>
-      <p class="hint">One box per product, the same as the press screen (current lot and previous lot). Up to 8.</p>
+      <h2><span class="n">2</span>Pivots pressed</h2>
+      <p class="hint">One box per pivot, the same as the press screen (current lot and previous lot). Up to 8.</p>
       <div id="lots"></div>
-      <button type="button" class="add" id="addLot">+ Add another lot</button>
+      <button type="button" class="add" id="addLot">+ Add another pivot</button>
     </section>
 
     <section class="card">
@@ -196,7 +196,7 @@ setPick('shift', now.getHours() >= 15 || now.getHours() < 6 ? 'Night' : 'Day');
 function lotBox(v = {}) {
   const n = $('lots').children.length + 1;
   const el = document.createElement('div'); el.className = 'lot';
-  el.innerHTML = `<h3>Lot ${n}<button type="button" class="rm">Remove</button></h3>
+  el.innerHTML = `<h3>Pivot ${n}<button type="button" class="rm">Remove</button></h3>
     <div class="grid2">
       <label>Ref #<input type="text" data-k="ref" value="${esc(v.ref || '')}" placeholder="e.g. BTP-1801"></label>
       <label>Product ID<input type="text" data-k="product" value="${esc(v.product || '')}" placeholder="e.g. D42-26-2"></label>
@@ -218,7 +218,7 @@ function lotBox(v = {}) {
   el.addEventListener('input', () => calc(el));
   calc(el); toggleAdd();
 }
-function renum() { [...$('lots').children].forEach((l, i) => l.querySelector('h3').firstChild.textContent = 'Lot ' + (i + 1)); toggleAdd(); }
+function renum() { [...$('lots').children].forEach((l, i) => l.querySelector('h3').firstChild.textContent = 'Pivot ' + (i + 1)); toggleAdd(); }
 function toggleAdd() { $('addLot').hidden = $('lots').children.length >= 8; }
 function read(el) {
   const g = (k) => el.querySelector(`[data-k="${k}"]`).value.trim();
@@ -260,10 +260,10 @@ $('form').addEventListener('submit', async (e) => {
   const lots = [...$('lots').children].map(read).filter((l) => l.product || l.ref || l.kg || l.finished || l.bigBales || l.blocks);
   const s = { date: $('date').value, plant: pick('plant'), shift: pick('shift'), foreman, cycles: num($('cycles').value),
     crew: $('crew').value.trim(), notes: $('notes').value.trim() };
-  const missing = [!s.plant && 'plant', !s.shift && 'shift', !s.date && 'date', !foreman && 'foreman', !lots.length && 'at least one lot'].filter(Boolean);
+  const missing = [!s.plant && 'plant', !s.shift && 'shift', !s.date && 'date', !foreman && 'foreman', !lots.length && 'at least one pivot'].filter(Boolean);
   lots.forEach((l, i) => {
     const m = [!l.product && 'product ID', !l.format && 'format', l.finished == null && 'finished bale count / general counter', l.kg == null && 'lot total weight'].filter(Boolean);
-    if (m.length) missing.push(`lot ${i + 1}: ${m.join(', ')}`);
+    if (m.length) missing.push(`pivot ${i + 1}: ${m.join(', ')}`);
   });
   if (missing.length) { $('err').textContent = 'Still needed: ' + missing.join('; ') + '.'; return; }
   $('err').textContent = '';
@@ -290,7 +290,7 @@ async function send(p) {
   if (!ok && msg !== 'offline') { $('err').textContent = 'Not sent: ' + msg; return; }
   const s = p.shift, totKg = p.lots.reduce((a, l) => a + (l.kg || 0), 0);
   let h = `<table><tr><td>Shift</td><td>${esc(s.plant)} · ${esc(s.shift)} · ${esc(s.date)}</td></tr><tr><td>Foreman</td><td>${esc(s.foreman)}</td></tr>`;
-  p.lots.forEach((l, i) => { h += `<tr><td>Lot ${i + 1}</td><td><b>${esc(l.product)}</b> ${esc(l.ref)} · ${esc(l.format)}<br>Big bales ${l.bigBales ?? '–'} · Finished / general counter ${l.finished} · Wrap blocks ${l.blocks ?? '–'} · ${l.kg} kg</td></tr>`; });
+  p.lots.forEach((l, i) => { h += `<tr><td>Pivot ${i + 1}</td><td><b>${esc(l.product)}</b> ${esc(l.ref)} · ${esc(l.format)}<br>Big bales ${l.bigBales ?? '–'} · Finished / general counter ${l.finished} · Wrap blocks ${l.blocks ?? '–'} · ${l.kg} kg</td></tr>`; });
   h += `<tr><td>Total</td><td><b>${(totKg / 1000).toFixed(3)} MT</b></td></tr>`;
   if (s.cycles) h += `<tr><td>Press cycles</td><td>${s.cycles.toLocaleString()}</td></tr>`;
   $('sum').innerHTML = h + '</table>';
