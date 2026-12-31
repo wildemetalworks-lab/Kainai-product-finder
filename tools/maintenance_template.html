@@ -104,7 +104,7 @@
   details.rp summary { cursor: pointer; padding: 12px 0; font-weight: 800; font-size: 15px; }
   td.wr { white-space: normal; min-width: 180px; }
 </style>
-<script data-kf-fresh>(function(){var B='20261231022143';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261231022551';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -134,7 +134,6 @@
 
   <section class="card">
     <h2 id="rbtitle">Mechanic leaderboard: repairs completed</h2>
-    <p class="desc">Both plants. Counts downtime entries in the Pressing Report downtime tabs by the name in "Who Repaired". A repair two people worked on counts for each of them. Entries with no name are not counted. Ranked by repairs completed.</p>
     <div class="seg" id="rbseg"></div>
     <div class="tw" id="repboard"></div>
   </section>
@@ -146,12 +145,10 @@
   <div class="grid2">
     <section class="card">
       <h2 id="avtitle">Availability by month</h2>
-      <p class="desc">Uptime ÷ scheduled time: 16 hours a scheduled day (Steffany every day, Sea Biscuit Monday to Friday). Labels show downtime minutes.</p>
       <div id="avail"></div>
     </section>
     <section class="card">
       <h2 id="cmtitle">This month, day by day</h2>
-      <p class="desc">Downtime minutes per day, by shift.</p>
       <div class="scroll" id="cal"></div>
       <div class="legend"><span><i style="background:var(--st)"></i>Day shift</span><span><i style="background:var(--sb)"></i>Night shift</span></div>
     </section>
@@ -159,21 +156,18 @@
 
   <section class="card">
     <h2 id="artitle">Downtime by area</h2>
-    <p class="desc">Since the first logged event. Minutes lost and number of events for each area.</p>
     <div class="grid2" style="gap:20px"><div id="areas"></div><div class="tw" id="areatable"></div></div>
   </section>
 
   <section class="card">
     <h2>Event log</h2>
-    <div class="row" style="margin:4px 0 10px"><span class="desc" style="margin:0">Newest first.</span>
-      <label class="desc" style="margin:0">Area <select id="areaf"><option value="">All areas</option></select></label>
+    <div class="row" style="margin:4px 0 10px"><label class="desc" style="margin:0">Area <select id="areaf"><option value="">All areas</option></select></label>
       <label class="desc" style="margin:0">Month <select id="monf"><option value="">All months</option></select></label></div>
     <div class="tw" id="log"></div>
   </section>
 
   <section class="card">
     <h2>Monthly maintenance reports</h2>
-    <p class="desc">From the KPI workbook. Actions are recommendations, not completed work.</p>
     <div id="reports"></div>
   </section>
 </div>
@@ -289,7 +283,7 @@ function render() {
   const cls = (v, good, warn, lower) => lower ? (v <= good ? 'good' : v <= warn ? 'warn' : 'bad') : (v >= good ? 'good' : v >= warn ? 'warn' : 'bad');
   $('kpis').innerHTML = [
     {c: cls(avail, .98, .95), lab: `Availability since ${nice(D0.start, {month: 'short', year: 'numeric'})}`, val: pct(avail), foot: `${fmt(down)} min down of ${fmt(fullSched)} scheduled (full months)`},
-    {c: cls(mtbf || 0, 60, 24), lab: 'MTBF', val: mtbf == null ? '–' : `${fmt(mtbf, 2)} <small>hours</small>`, foot: `Operating hours between unplanned stops · ${unplanned} failures`},
+    {c: cls(mtbf || 0, 60, 24), lab: 'MTBF', val: mtbf == null ? '–' : `${fmt(mtbf, 2)} <small>hours</small>`, foot: `${unplanned} failures`},
     {c: cls(mttr || 0, 30, 90, true), lab: 'MTTR', val: mttr == null ? '–' : `${fmt(mttr, 1)} <small>min/event</small>`, foot: `${E.length} events since ${nice(D0.start, {month: 'short', day: 'numeric'})}`},
     {c: cls(1 - curDown / curSched, .98, .95), lab: `${MON[Number(cur.slice(5)) - 1]} so far`, val: `${curE.length} <small>events</small>`, foot: `${fmt(curDown)} min down · ${pct(1 - curDown / curSched)} available to ${nice(D0.through, {month: 'short', day: 'numeric'})}`},
   ].map((k) => `<div class="kpi ${k.c}"><div class="lab">${k.lab}</div><div class="val">${k.val}</div><div class="foot">${k.foot}</div></div>`).join('');

@@ -96,7 +96,7 @@
   tr.unr td { color: var(--muted); }
   [hidden] { display: none !important; }
 </style>
-<script data-kf-fresh>(function(){var B='20261231022143';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261231022551';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -128,7 +128,7 @@
 
   <section class="card">
     <h2 id="tbtitle">Foreman leaderboard: tier goals</h2>
-    <p class="desc">Each shift a foreman ran is scored against that plant's 8-hour tier goals. Steffany: Tier 1 80 MT, Tier 2 104 MT, Tier 3 120 MT. Sea Biscuit: Tier 1 56 MT, Tier 2 72 MT, Tier 3 80 MT. Points: Tier 1 = 1, Tier 2 = 2, Tier 3 = 3. Ranked by average points per shift. Shifts that pressed 0 MT are not counted.</p>
+    <p class="desc">Tier goals per shift · Steffany 80 / 104 / 120 MT · Sea Biscuit 56 / 72 / 80 MT</p>
     <div class="seg" id="tbseg"></div>
     <div class="tw" id="tierboard"></div>
     <div class="legend"><span><i class="t1"></i>Tier 1</span><span><i class="t2"></i>Tier 2</span><span><i class="t3"></i>Tier 3</span><span><i style="background:var(--grid)"></i>Under Tier 1</span></div>
@@ -136,14 +136,14 @@
 
   <section class="card">
     <h2 id="mtitle">MT pressed by month</h2>
-    <p class="desc">Both plants, 2026. Dashed line = 6,000 MT target. The current month shows the projection as an outline.</p>
+    <p class="desc">Both plants, 2026 · target 6,000 MT</p>
     <div class="scroll" id="monthly"></div>
     <div class="legend"><span><i style="background:var(--st)"></i>Steffany (new plant)</span><span><i style="background:var(--sb)"></i>Sea Biscuit (old plant)</span></div>
   </section>
 
   <section class="card">
     <h2 id="dtitle">Last 30 days, day by day</h2>
-    <p class="desc">MT per day. Dashed line = 197 MT a day, the pace for 6,000 MT a month.</p>
+    <p class="desc">Target 197 MT a day</p>
     <div class="scroll" id="daily"></div>
     <div class="legend"><span><i style="background:var(--st)"></i>Steffany</span><span><i style="background:var(--sb)"></i>Sea Biscuit</span></div>
   </section>
@@ -151,12 +151,10 @@
   <div class="grid2">
     <section class="card">
       <h2>Shifts, last 30 days</h2>
-      <p class="desc">Steffany is scheduled two shifts every day; Sea Biscuit two shifts Monday to Friday. A scheduled shift that logged 0 MT counts as not run (crew, breakdown or no product).</p>
       <div class="tw" id="shifts"></div>
     </section>
     <section class="card">
       <h2>MT per shift that ran</h2>
-      <p class="desc">Average tonnes on shifts that pressed, by month.</p>
       <div id="rate"></div>
       <div class="legend"><span><i style="background:var(--st)"></i>Steffany</span><span><i style="background:var(--sb)"></i>Sea Biscuit</span></div>
     </section>
@@ -174,20 +172,17 @@
 
   <section class="card">
     <h2>Shed clear-out outlook</h2>
-    <p class="desc">When the sheds are empty at each pace, counting from the day after the latest report. Starts from the shed estimate above; change it to try another figure.</p>
     <div class="row">MT in the sheds: <input type="number" id="stock" value="70000" step="500" min="0"></div>
     <div class="tw" id="outlook" style="margin-top:12px"></div>
   </section>
 
   <section class="card">
     <h2>Shift notes, last 10 days</h2>
-    <p class="desc">From the daily report notes. Downtime and delays show up here.</p>
     <div class="notes" id="notes"></div>
   </section>
 
   <section class="card">
     <h2>Top lots pressed, last 30 days</h2>
-    <p class="desc">MT by product ID, both plants.</p>
     <div id="lots"></div>
   </section>
 </div>
@@ -266,7 +261,7 @@ function render(data) {
     {c: cls(proj, TARGET, TARGET * .85), lab: `${MON[cm - 1]} so far`, val: `${fmt(mtd)} <small>MT</small>`, foot: `${dayOf} days in · on pace for ${fmt(proj)} MT (${fmt(proj / TARGET * 100)}% of target)`},
     {c: cls(pace7, PER_DAY, PER_DAY * .85), lab: 'Last 7 days', val: `${fmt(pace7)} <small>MT/day</small>`, foot: `Target pace is ${fmt(PER_DAY)} MT a day`},
     {c: cls(pace30 * 30.4, TARGET, TARGET * .85), lab: '30-day pace', val: `${fmt(pace30 * 30.4)} <small>MT/month</small>`, foot: `${fmt(pace30 * 30.4 / TARGET * 100)}% of the 6,000 MT target`},
-    {c: cls(ran30 / last30.length, .85, .7), lab: 'Scheduled shifts that ran, 30 days', val: `${ran30} <small>of ${last30.length}</small>`, foot: `${fmt(ran30 / last30.length * 100)}% ran · ${last30.length - ran30} pressed 0 MT · Sea Biscuit weekends not counted`},
+    {c: cls(ran30 / last30.length, .85, .7), lab: 'Scheduled shifts that ran, 30 days', val: `${ran30} <small>of ${last30.length}</small>`, foot: `${fmt(ran30 / last30.length * 100)}% ran · ${last30.length - ran30} pressed 0 MT`},
   ].map((k) => `<div class="kpi ${k.c}"><div class="lab">${k.lab}</div><div class="val">${k.val}</div><div class="foot">${k.foot}</div></div>`).join('');
 
   // ---------- foreman tier-goal leaderboard ----------
@@ -429,12 +424,12 @@ function render(data) {
     for (const s of inc) h += `<tr><td>${esc(s.shed)}</td><td class="n">${fmt(s.countedMT)}</td><td class="n">${s.gapMT ? `${fmt(s.gapMT)} <span class="pill bad">${s.noCount}</span>` : '–'}</td><td class="n"><b>${fmt(s.bestMT)}</b></td><td class="n">${fmt(s.estMT)}</td></tr>`;
     h += `<tr><td><b>Total</b></td><td class="n"><b>${fmt(cntMT)}</b></td><td class="n"><b>${fmt(gapMT)}</b></td><td class="n"><b>${fmt(bestMT)}</b></td><td class="n"><b>${fmt(estMT)}</b></td></tr>`;
     for (const s of exc) h += `<tr class="ex"><td>${esc(s.shed)}</td><td colspan="4">Not counted: ${esc(s.excluded)}${s.counted + s.other ? ` (${fmt(s.counted + s.other)} bales on map)` : ''}</td></tr>`;
-    $('shedtable').innerHTML = h + '</tbody></table><p class="desc" style="margin-top:6px">MT. Counted = Dean\'s bale counts × 700 kg (4x4x8) or 525 kg (4x3x8, M pivots). Est. = spots with no count (red number = how many), from rows. Rows chk = every spot from rows.</p>';
+    $('shedtable').innerHTML = h + '</tbody></table>';
     $('shexcl').innerHTML = `<b>Not in the total:</b> ${exc.map((s) => esc(s.shed)).join(', ')}. Shed 2 is rejects waiting for pickup; the hoop sheds are left out. Reject and fines entries in other sheds are also left out.`;
     const miss = E.checks.filter((c) => c.counted == null), off = E.checks.filter((c) => c.counted != null);
     $('chksum').textContent = `Counts to check: ${miss.length} spots with no count, ${off.length} counts more than 25% off the space they take`;
     const tbl = (rows, head) => rows.length ? `<table><thead><tr><th>Shed</th><th class="n">Bay</th><th>Lot</th><th class="n">Counted</th><th class="n">Space fits</th></tr></thead><tbody>${rows.map((c) => `<tr><td>${esc(c.shed)}</td><td class="n">${c.bay}</td><td><b>${esc(c.lot)}</b></td><td class="n">${c.counted == null ? '–' : fmt(c.counted)}</td><td class="n">${fmt(c.est)}</td></tr>`).join('')}</tbody></table>` : '';
-    $('checks').innerHTML = `<p class="desc" style="margin:4px 0 8px">"Space fits" = bales that fit in the rows the lot takes on the map. A big gap means the count, the drawing, or both need a look.</p>` + tbl(off, 'off') + (miss.length ? `<p class="desc" style="margin:12px 0 6px"><b>No count written</b></p>` + tbl(miss) : '');
+    $('checks').innerHTML = tbl(off, 'off') + (miss.length ? `<p class="desc" style="margin:12px 0 6px"><b>No count written</b></p>` + tbl(miss) : '');
   }
 
   // On phones the wide charts scroll sideways: start them at the latest data.
@@ -452,7 +447,7 @@ function render(data) {
     const max = top.length ? top[0][1] : 1;
     $('lots').innerHTML = top.length ? '<table><thead><tr><th>Lot</th><th class="n">MT (approx.)</th><th></th></tr></thead><tbody>' + top.map(([p, v]) =>
       `<tr><td><b>${esc(p)}</b></td><td class="n">${fmt(v)}</td><td style="width:55%"><div style="height:10px;border-radius:5px;background:var(--st);width:${v / max * 100}%"></div></td></tr>`).join('') +
-      '</tbody></table><p class="desc" style="margin-top:8px">When a shift pressed more than one lot, its tonnes are split evenly between them.</p>' : '<p class="desc">No product IDs recorded.</p>';
+      '</tbody></table>' : '<p class="desc">No product IDs recorded.</p>';
   }
 }
 </script>
