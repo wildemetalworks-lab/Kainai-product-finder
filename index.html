@@ -45,7 +45,7 @@
   a.tile.sm .txt b { font-size: 16px; } a.tile.sm .txt span { font-size: 13px; }
   footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 8px; }
 </style>
-<script data-kf-fresh>(function(){var B='20261231023513';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261231023748';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="wrap">
@@ -82,20 +82,22 @@
         </a>
       </div>
     </div>
-    <a class="tile maint" href="maintenance/">
-      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
-      <div class="txt"><b>Maintenance <span class="lock">Password</span></b><span>Availability, MTBF, MTTR, downtime by area, event log</span></div>
-      <div class="arrow">›</div>
-    </a>
-    <div class="pair">
-      <a class="tile ev" href="events/?plant=new">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
-        <div class="txt"><b>Event Report</b><span>Steffany (new plant)</span></div>
+    <div class="group">
+      <a class="tile maint" href="maintenance/">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
+        <div class="txt"><b>Maintenance <span class="lock">Password</span></b><span>Availability, MTBF, MTTR, downtime by area, event log</span></div>
+        <div class="arrow">›</div>
       </a>
-      <a class="tile ev" href="events/?plant=old">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
-        <div class="txt"><b>Event Report</b><span>Sea Biscuit (old plant)</span></div>
-      </a>
+      <div class="subs">
+        <a class="tile sm ev" href="events/?plant=new">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+          <div class="txt"><b>Event Report</b><span>Steffany (new plant)</span></div>
+        </a>
+        <a class="tile sm ev" href="events/?plant=old">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+          <div class="txt"><b>Event Report</b><span>Sea Biscuit (old plant)</span></div>
+        </a>
+      </div>
     </div>
   </nav>
   <footer>Kainai Forage Ltd. · Tip: add this page to your home screen.</footer>
