@@ -94,7 +94,7 @@
   .screen { font-size: 12px; color: var(--muted); font-weight: 600; }
   .add { font: inherit; font-size: 16px; font-weight: 800; margin-top: 12px; width: 100%; padding: 12px; border-radius: 12px; border: 2px dashed var(--kf-teal); background: none; color: var(--kf-teal); cursor: pointer; }
 </style>
-<script data-kf-fresh>(function(){var B='20261230225621';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script data-kf-fresh>(function(){var B='20261231015056';try{fetch(location.pathname.split('/').slice(0,2).join('/')+'/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==B){var u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 </head>
 <body>
 <div class="lock" id="lock">
@@ -268,6 +268,8 @@ async function send(p) {
   try {
     const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body });
     const j = await res.json(); ok = !!j.ok; msg = j.error || '';
+    // An out-of-date office script answers ok without saving the lots; the new one always reports how many rows it saved.
+    if (ok && !j.rows) { ok = false; msg = 'the office system is not set up for Shift Numbers yet. Tell the production manager (Apps Script needs the new version deployed).'; }
   } catch (err) {
     try { await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body }); ok = true; msg = 'unconfirmed'; }
     catch (e2) { ok = false; msg = 'offline'; }
